@@ -98,6 +98,7 @@ const (
 	ErrorActionUnauthorized  ErrorAction = "UNAUTHORIZED"
 	ErrorActionMaintenance   ErrorAction = "MAINTENANCE"
 	ErrorActionGeoIPBlocking ErrorAction = "GEOIP_BLOCKING"
+	ErrorActionRequireUpdate ErrorAction = "REQUIRE_UPDATE"
 )
 
 func errorActionFromProto(pb proto.ErrorResult_Action) ErrorAction {
