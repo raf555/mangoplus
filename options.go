@@ -10,7 +10,7 @@ import (
 const (
 	defaultUserAgent  = "okhttp/5.5.0"
 	defaultOSVersion  = "37"
-	defaultAppVersion = "265"
+	defaultAppVersion = "271"
 
 	// The default API URL, which is used by app.
 	appAPIURL = "https://jumpg-api.tokyo-cdn.com/api"
