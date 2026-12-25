@@ -31,17 +31,17 @@ type MangaViewer struct {
 	IsHorizontalOnly   bool
 }
 
-func mangaViewerFromProto(pb *proto.MangaViewer) MangaViewer {
+func mangaViewerFromProto(pb *proto.ViewerData) MangaViewer {
 	currentChapter := Chapter{}
 	pages := make([]MangaPage, 0, len(pb.GetPages()))
 
 	for _, p := range pb.GetPages() {
-		if mp := p.GetMangaPage(); mp != nil {
+		if mp := p.GetMagaPage(); mp != nil {
 			pages = append(pages, mangaPageFromProto(mp))
 		}
 
 		// usually only in last page
-		if lp := p.GetLastPage(); lp != nil {
+		if lp := p.GetLastPageItem(); lp != nil {
 			cp := lp.GetCurrentChapter()
 			if cp != nil {
 				currentChapter = chapterFromProto(cp)
@@ -49,7 +49,7 @@ func mangaViewerFromProto(pb *proto.MangaViewer) MangaViewer {
 		}
 	}
 
-	titleLanguage, _ := LangToLanguage(Lang(pb.GetTitleLanguage()))
+	titleLanguage, _ := LangToLanguage(Lang(pb.GetTitleLanguageString()))
 
 	return MangaViewer{
 		MangaPages:         pages,
@@ -57,10 +57,10 @@ func mangaViewerFromProto(pb *proto.MangaViewer) MangaViewer {
 		ChapterID:          int(pb.GetChapterId()),
 		TitleName:          pb.GetTitleName(),
 		ChapterName:        pb.GetChapterName(),
-		NumberOfComments:   int(pb.GetNumberOfComments()),
+		NumberOfComments:   int(pb.GetCommentCount()),
 		TitleID:            int(pb.GetTitleId()),
 		TitleLanguage:      titleLanguage,
-		AvailableLanguages: slicex.Map(pb.GetTitleAvailableLanguages(), mangaAvailableLanguageFromProto),
+		AvailableLanguages: slicex.Map(pb.GetTitleLanguageVariants(), mangaAvailableLanguageFromProto),
 		StartFromRight:     pb.GetStartFromRight(),
 		IsHorizontalOnly:   pb.GetIsHorizontalOnly(),
 		IsVerticalOnly:     pb.GetIsVerticalOnly(),
@@ -72,7 +72,7 @@ type MangaAvailableLanguage struct {
 	Language Language
 }
 
-func mangaAvailableLanguageFromProto(pb *proto.MangaViewer_TitleAvailableLanguages) MangaAvailableLanguage {
+func mangaAvailableLanguageFromProto(pb *proto.TitleLanguageVariant) MangaAvailableLanguage {
 	return MangaAvailableLanguage{
 		TitleID:  int(pb.GetTitleId()),
 		Language: languageFromProto(pb.GetLanguage()),
@@ -120,7 +120,7 @@ func (m *MangaService) ViewChapter(ctx context.Context, chapterID int, opts View
 		return MangaViewer{}, err
 	}
 
-	v := res.GetMangaViewer()
+	v := res.GetViewerData()
 	if v == nil {
 		return MangaViewer{}, errors.New("mangoplus: unexpected nil manga viewer")
 	}

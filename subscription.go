@@ -25,7 +25,7 @@ type Subscription struct {
 	PlanType PlanType
 }
 
-func subscriptionFromProto(pb *proto.Subscription) Subscription {
+func subscriptionFromProto(pb *proto.UserSubscriptionStatus) Subscription {
 	return Subscription{
 		PlanType: planTypeFromString(pb.GetPlanType()),
 	}

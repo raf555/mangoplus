@@ -96,7 +96,7 @@ func testHeader(t *testing.T, r *http.Request, header string, want string) {
 
 // testWriteResponse marshals res and writes it to w. It runs inside handlers,
 // so it reports failures with t.Errorf rather than t.Fatalf.
-func testWriteResponse(t *testing.T, w http.ResponseWriter, res *proto.Response) {
+func testWriteResponse(t *testing.T, w http.ResponseWriter, res *proto.ApiResponse) {
 	t.Helper()
 	b, err := protopkg.Marshal(res)
 	if err != nil {
@@ -111,12 +111,12 @@ func testWriteResponse(t *testing.T, w http.ResponseWriter, res *proto.Response)
 
 func testWriteSuccess(t *testing.T, w http.ResponseWriter, res *proto.SuccessResult) {
 	t.Helper()
-	testWriteResponse(t, w, &proto.Response{Result: &proto.Response_Success{Success: res}})
+	testWriteResponse(t, w, &proto.ApiResponse{Result: &proto.ApiResponse_Success{Success: res}})
 }
 
 func testWriteError(t *testing.T, w http.ResponseWriter, res *proto.ErrorResult) {
 	t.Helper()
-	testWriteResponse(t, w, &proto.Response{Result: &proto.Response_Error{Error: res}})
+	testWriteResponse(t, w, &proto.ApiResponse{Result: &proto.ApiResponse_Error{Error: res}})
 }
 
 // testNewRequestAndDoFailure checks that f, which calls the API method under
@@ -159,7 +159,7 @@ func testRequest(t *testing.T, opts ...mangoplus.ClientOptionsFunc) *http.Reques
 	mux.HandleFunc("/title_list/allV2", func(w http.ResponseWriter, r *http.Request) {
 		got = r.Clone(r.Context())
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_AllTitlesViewV2{AllTitlesViewV2: &proto.AllTitlesViewV2{}},
+			Success: &proto.SuccessResult_AllTitlesViewV2{AllTitlesViewV2: &proto.AllTitlesViewV2{}},
 		})
 	})
 
@@ -395,10 +395,10 @@ func TestDo_ProtoError(t *testing.T) {
 
 	mux.HandleFunc("/title_list/allV2", func(w http.ResponseWriter, r *http.Request) {
 		testWriteError(t, w, &proto.ErrorResult{
-			Action:       proto.ErrorResult_MAINTENANCE,
-			EnglishPopup: &proto.Popup_OSDefault{Subject: "NEW VERSION AVAILABLE", Body: "update app", Language: proto.Language_ENGLISH},
-			DebugInfo:    "debug",
-			Popups: []*proto.Popup_OSDefault{
+			ErrorType: proto.ErrorResult_MAINTENANCE,
+			Popup:     &proto.Popup_DefaultPopup{Subject: "NEW VERSION AVAILABLE", Body: "update app", Language: proto.Language_ENGLISH},
+			DebugInfo: "debug",
+			Popups: []*proto.Popup_DefaultPopup{
 				{Subject: "NUEVA VERSIÓN", Body: "actualizar", Language: proto.Language_SPANISH},
 			},
 		})
@@ -435,8 +435,9 @@ func TestDo_ProtoErrorAction(t *testing.T) {
 		{proto.ErrorResult_DEFAULT, mangoplus.ErrorActionDefault},
 		{proto.ErrorResult_UNAUTHORIZED, mangoplus.ErrorActionUnauthorized},
 		{proto.ErrorResult_MAINTENANCE, mangoplus.ErrorActionMaintenance},
-		{proto.ErrorResult_GEOIP_BLOCKING, mangoplus.ErrorActionGeoIPBlocking},
-		{proto.ErrorResult_REQUIRE_UPDATE, mangoplus.ErrorActionRequireUpdate},
+		{proto.ErrorResult_GEO_IP_BLOCKING, mangoplus.ErrorActionGeoIPBlocking},
+		{proto.ErrorResult_UPDATE_REQUIRED, mangoplus.ErrorActionUpdateRequired},
+		{proto.ErrorResult_REREGISTER_REQUIRED, mangoplus.ErrorActionReregisterRequired},
 		{proto.ErrorResult_Action(-1), ""},
 	}
 
@@ -446,7 +447,7 @@ func TestDo_ProtoErrorAction(t *testing.T) {
 			client, mux, _ := setup(t)
 
 			mux.HandleFunc("/title_list/allV2", func(w http.ResponseWriter, r *http.Request) {
-				testWriteError(t, w, &proto.ErrorResult{Action: tt.pb})
+				testWriteError(t, w, &proto.ErrorResult{ErrorType: tt.pb})
 			})
 
 			_, err := client.TitleList.AllV2(t.Context())
@@ -476,8 +477,8 @@ func TestClient_Register_Success(t *testing.T) {
 			"app_ver":      mangoplus.DefaultAppVersion,
 		})
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_RegisterationData{
-				RegisterationData: &proto.RegistrationData{DeviceSecret: "secret-123"},
+			Success: &proto.SuccessResult_RegistrationData{
+				RegistrationData: &proto.RegistrationData{DeviceSecret: "secret-123"},
 			},
 		})
 	})
@@ -517,8 +518,8 @@ func TestClient_Register_Error(t *testing.T) {
 
 	mux.HandleFunc("/register", func(w http.ResponseWriter, r *http.Request) {
 		testWriteError(t, w, &proto.ErrorResult{
-			Action:       proto.ErrorResult_UNAUTHORIZED,
-			EnglishPopup: &proto.Popup_OSDefault{Subject: "Invalid user", Body: "User is invalid."},
+			ErrorType: proto.ErrorResult_UNAUTHORIZED,
+			Popup:     &proto.Popup_DefaultPopup{Subject: "Invalid user", Body: "User is invalid."},
 		})
 	})
 
@@ -539,7 +540,7 @@ func TestClient_CloneWithSecret_UsesNewSecret(t *testing.T) {
 	mux.HandleFunc("/settings_v2", func(w http.ResponseWriter, r *http.Request) {
 		secrets = append(secrets, r.URL.Query().Get("secret"))
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_SettingsViewV2{SettingsViewV2: &proto.SettingsViewV2{}},
+			Success: &proto.SuccessResult_UserProfileData{UserProfileData: &proto.UserProfileData{}},
 		})
 	})
 
@@ -587,7 +588,7 @@ func TestClient_CloneWithSecret_OwnCookieJar(t *testing.T) {
 		}
 		http.SetCookie(w, &http.Cookie{Name: "plus_vw_token", Value: secret, Path: "/"})
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_SettingsViewV2{SettingsViewV2: &proto.SettingsViewV2{}},
+			Success: &proto.SuccessResult_UserProfileData{UserProfileData: &proto.UserProfileData{}},
 		})
 	})
 
@@ -644,7 +645,7 @@ func TestClient_CloneWithSecret_Options(t *testing.T) {
 	mux.HandleFunc("/settings_v2", func(w http.ResponseWriter, r *http.Request) {
 		got[r.URL.Query().Get("secret")] = r.Header.Clone()
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_SettingsViewV2{SettingsViewV2: &proto.SettingsViewV2{}},
+			Success: &proto.SuccessResult_UserProfileData{UserProfileData: &proto.UserProfileData{}},
 		})
 	})
 

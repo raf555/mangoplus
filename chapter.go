@@ -55,7 +55,7 @@ func chapterFromProto(pb *proto.Chapter) Chapter {
 		EndTimestamp:              timex.Unix(int64(pb.GetEndTimeStamp())),
 		AlreadyViewed:             pb.GetAlreadyViewed(),
 		IsVerticalOnly:            pb.GetIsVerticalOnly(),
-		ChapterTicketEndTimestamp: timex.Unix(int64(pb.GetChapterTicketEndtime())),
+		ChapterTicketEndTimestamp: timex.Unix(int64(pb.GetChapterTicketEndTime())),
 		ViewedForFree:             pb.GetViewedForFree(),
 		IsHorizontalOnly:          pb.GetIsHorizontalOnly(),
 		ViewCount:                 int(pb.GetViewCount()),

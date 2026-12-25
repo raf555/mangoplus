@@ -35,9 +35,9 @@ type AllTitlesGroupV2 struct {
 	NextChapterStartTimestamp time.Time
 }
 
-func allTitlesGroupV2FromProto(pb *proto.AllTitlesGroup) AllTitlesGroupV2 {
+func allTitlesGroupV2FromProto(pb *proto.LocalizedTitleContainer) AllTitlesGroupV2 {
 	return AllTitlesGroupV2{
-		TheTitle:                  pb.GetTheTitle(),
+		TheTitle:                  pb.GetContainerName(),
 		Titles:                    slicex.Map(pb.GetTitles(), titleFromProto),
 		Tags:                      slicex.Map(pb.GetTags(), tagFromProto),
 		Label:                     labelFromProto(pb.GetLabel()),
@@ -110,7 +110,7 @@ func (t *TitleListService) searchView(ctx context.Context, u *url.URL) (SearchVi
 		return SearchView{}, err
 	}
 
-	v := res.GetSearchView()
+	v := res.GetBrowseHomeData()
 	if v == nil {
 		return SearchView{}, errors.New("mangoplus: unexpected nil search view")
 	}
@@ -140,11 +140,11 @@ type TitleRankingViewV2 struct {
 	RankedTitles []TitleRankingGroup
 }
 
-func titleRankingViewV2FromProto(pb *proto.TitleRankingViewV2) TitleRankingViewV2 {
+func titleRankingViewV2FromProto(pb *proto.RankingData) TitleRankingViewV2 {
 	return TitleRankingViewV2{
 		Banners:      slicex.Map(pb.GetRankingBanners(), bannerFromProto),
-		UpdatedAt:    timex.Unix(int64(pb.GetUpdatedTimeStamp())),
-		RankedTitles: slicex.Map(pb.GetRankedTitles(), titleRankingGroupFromProto),
+		UpdatedAt:    timex.Unix(int64(pb.GetTimestamp())),
+		RankedTitles: slicex.Map(pb.GetRankingItems(), titleRankingGroupFromProto),
 	}
 }
 
@@ -154,11 +154,11 @@ type TitleRankingGroup struct {
 	Score           int
 }
 
-func titleRankingGroupFromProto(pb *proto.TitleRankingGroup) TitleRankingGroup {
+func titleRankingGroupFromProto(pb *proto.RankingItem) TitleRankingGroup {
 	return TitleRankingGroup{
-		OriginalTitleID: int(pb.GetOriginalTitleId()),
+		OriginalTitleID: int(pb.GetTitleId()),
 		Titles:          slicex.Map(pb.GetTitles(), titleFromProto),
-		Score:           int(pb.GetScore()),
+		Score:           int(pb.GetViewCount()),
 	}
 }
 
@@ -185,7 +185,7 @@ func (t *TitleListService) RankingV2(ctx context.Context, typ RankingType, lang 
 		return TitleRankingViewV2{}, err
 	}
 
-	v := res.GetTitleRankingViewV2()
+	v := res.GetRankingData()
 	if v == nil {
 		return TitleRankingViewV2{}, errors.New("mangoplus: unexpected nil title ranking view")
 	}

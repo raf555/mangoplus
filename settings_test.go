@@ -44,11 +44,11 @@ func TestSettingsService_ViewV2_Success(t *testing.T) {
 					"app_ver":     mangoplus.DefaultAppVersion,
 				})
 				testWriteSuccess(t, w, &proto.SuccessResult{
-					Data: &proto.SuccessResult_SettingsViewV2{
-						SettingsViewV2: &proto.SettingsViewV2{
-							UserName:         "reader",
-							MyIcon:           &proto.CommentIcon{Id: 3, ImageUrl: "https://img/icon"},
-							UserSubscription: &proto.Subscription{PlanType: tt.planType},
+					Success: &proto.SuccessResult_UserProfileData{
+						UserProfileData: &proto.UserProfileData{
+							UserName:               "reader",
+							UserIcon:               &proto.CommentIcon{IconId: 3, ImageUrl: "https://img/icon"},
+							UserSubscriptionStatus: &proto.UserSubscriptionStatus{PlanType: tt.planType},
 						},
 					},
 				})
@@ -79,7 +79,7 @@ func TestSettingsService_ViewV2_NoSubscription(t *testing.T) {
 
 	mux.HandleFunc("/settings_v2", func(w http.ResponseWriter, r *http.Request) {
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_SettingsViewV2{SettingsViewV2: &proto.SettingsViewV2{}},
+			Success: &proto.SuccessResult_UserProfileData{UserProfileData: &proto.UserProfileData{}},
 		})
 	})
 
@@ -119,7 +119,7 @@ func TestSettingsService_ViewV2_ProtoError(t *testing.T) {
 
 	mux.HandleFunc("/settings_v2", func(w http.ResponseWriter, r *http.Request) {
 		testWriteError(t, w, &proto.ErrorResult{
-			EnglishPopup: &proto.Popup_OSDefault{Subject: "Server error", Body: "try again later"},
+			Popup: &proto.Popup_DefaultPopup{Subject: "Server error", Body: "try again later"},
 		})
 	})
 

@@ -17,11 +17,11 @@ type SettingsView struct {
 	Subscription Subscription
 }
 
-func settingsViewFromProto(pb *proto.SettingsViewV2) SettingsView {
+func settingsViewFromProto(pb *proto.UserProfileData) SettingsView {
 	return SettingsView{
 		UserName:     pb.GetUserName(),
-		IconURL:      pb.GetMyIcon().GetImageUrl(),
-		Subscription: subscriptionFromProto(pb.GetUserSubscription()),
+		IconURL:      pb.GetUserIcon().GetImageUrl(),
+		Subscription: subscriptionFromProto(pb.GetUserSubscriptionStatus()),
 	}
 }
 
@@ -42,7 +42,7 @@ func (s *SettingsService) ViewV2(ctx context.Context) (SettingsView, error) {
 		return SettingsView{}, err
 	}
 
-	v := res.GetSettingsViewV2()
+	v := res.GetUserProfileData()
 	if v == nil {
 		return SettingsView{}, errors.New("mangoplus: unexpected nil settings view")
 	}

@@ -28,11 +28,11 @@ func TestCommentService_ListComments_Success(t *testing.T) {
 			"app_ver":    mangoplus.DefaultAppVersion,
 		})
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_CommentListView{
-				CommentListView: &proto.CommentListView{
+			Success: &proto.SuccessResult_CommentListData{
+				CommentListData: &proto.CommentListData{
 					Comments: []*proto.Comment{
 						{
-							Id:            7,
+							CommentId:     7,
 							Index:         1,
 							UserName:      "reader",
 							IconUrl:       "https://img/icon",
@@ -40,12 +40,12 @@ func TestCommentService_ListComments_Success(t *testing.T) {
 							AlreadyLiked:  true,
 							NumberOfLikes: 12,
 							Body:          "nice chapter",
-							Created:       createdTS,
+							CreatedTime:   createdTS,
 						},
-						{Id: 8, Index: 2},
+						{CommentId: 8, Index: 2},
 					},
 					IfSetUserName: true,
-					TitleDetailComment: &proto.CommentListView_TitleDetailComment{
+					TitleDetailComment: &proto.CommentListData_TitleDetailComment{
 						TitleId:     100,
 						TitleName:   "The Title",
 						ChapterName: "#001",
@@ -115,7 +115,7 @@ func TestCommentService_ListComments_ProtoError(t *testing.T) {
 
 	mux.HandleFunc("/comment", func(w http.ResponseWriter, r *http.Request) {
 		testWriteError(t, w, &proto.ErrorResult{
-			EnglishPopup: &proto.Popup_OSDefault{Subject: "Invalid Parameter", Body: "bad id"},
+			Popup: &proto.Popup_DefaultPopup{Subject: "Invalid Parameter", Body: "bad id"},
 		})
 	})
 

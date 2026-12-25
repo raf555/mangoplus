@@ -368,7 +368,7 @@ func (c *Client) NewRequest(ctx context.Context, method string, u string, opts .
 	return req, nil
 }
 
-func (c *Client) rawProtoDo(req *http.Request) (*proto.Response, error) {
+func (c *Client) rawProtoDo(req *http.Request) (*proto.ApiResponse, error) {
 	res, err := c.httpClient.Do(req)
 	if err != nil {
 		if c.redactErrors {
@@ -391,7 +391,7 @@ func (c *Client) rawProtoDo(req *http.Request) (*proto.Response, error) {
 		}
 	}
 
-	var resPb proto.Response
+	var resPb proto.ApiResponse
 	err = protopkg.Unmarshal(b, &resPb)
 	if err != nil {
 		return nil, err

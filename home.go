@@ -18,9 +18,9 @@ type HomeViewV6 struct {
 	Sections []HomeSection
 }
 
-func homeViewV6FromProto(pb *proto.HomeViewV6) HomeViewV6 {
+func homeViewV6FromProto(pb *proto.HomeData) HomeViewV6 {
 	return HomeViewV6{
-		Sections: slicex.Map(pb.GetSections(), homeSectionFromProto),
+		Sections: slicex.Map(pb.GetHomeSections(), homeSectionFromProto),
 	}
 }
 
@@ -31,7 +31,7 @@ type HomeSection struct {
 	Banners   *BannerSection
 }
 
-func homeSectionFromProto(pb *proto.HomeViewV6_Sections) HomeSection {
+func homeSectionFromProto(pb *proto.HomeData_HomeSectionContainer) HomeSection {
 	s := HomeSection{}
 	if w := pb.GetWeeklySection(); w != nil {
 		s.Weekly = new(weeklySectionFromProto(w))
@@ -40,7 +40,7 @@ func homeSectionFromProto(pb *proto.HomeViewV6_Sections) HomeSection {
 		s.Ranking = new(rankingSectionFromProto(r))
 	}
 	if tl := pb.GetTitleListSection(); tl != nil {
-		s.TitleList = new(titleListFromProto(tl.GetTitleList()))
+		s.TitleList = new(titleListFromProto(tl.GetTitleListSection()))
 	}
 	if b := pb.GetBannerSection(); b != nil {
 		s.Banners = new(BannerSection{
@@ -54,7 +54,7 @@ type WeeklySection struct {
 	Contents []WeeklyContent
 }
 
-func weeklySectionFromProto(pb *proto.HomeViewV6_WeeklySection) WeeklySection {
+func weeklySectionFromProto(pb *proto.HomeData_HomeWeeklySection) WeeklySection {
 	return WeeklySection{
 		Contents: slicex.Map(pb.GetContents(), weeklyContentFromProto),
 	}
@@ -66,11 +66,11 @@ type WeeklyContent struct {
 	Items     []WeeklyContentItem
 }
 
-func weeklyContentFromProto(pb *proto.HomeViewV6_WeeklySection_WeeklyContent) WeeklyContent {
+func weeklyContentFromProto(pb *proto.HomeData_HomeWeeklySection_WeeklyContent) WeeklyContent {
 	return WeeklyContent{
 		IsUpdated: pb.GetIsUpdated(),
 		UpdatedAt: timex.Unix(pb.GetUpdatedTimeStamp()),
-		Items:     slicex.Map(pb.GetContentItems(), weeklyContentItemFromProto),
+		Items:     slicex.Map(pb.GetWeeklyContentItems(), weeklyContentItemFromProto),
 	}
 }
 
@@ -81,21 +81,21 @@ type WeeklyContentItem struct {
 	CarouselBanners []Banner
 }
 
-func weeklyContentItemFromProto(pb *proto.HomeViewV6_WeeklySection_ContentItem) WeeklyContentItem {
+func weeklyContentItemFromProto(pb *proto.HomeData_HomeWeeklySection_WeeklyContentItemContainer) WeeklyContentItem {
 	item := WeeklyContentItem{}
-	if b := pb.GetPrBanner(); b != nil {
+	if b := pb.GetBanner(); b != nil {
 		item.PRBanner = new(bannerFromProto(b))
 	}
-	if mv := pb.GetMvBanner(); mv != nil {
+	if mv := pb.GetUpdatedWideChapter(); mv != nil {
 		item.MVBanner = new(MVBanner{
 			ImageURL:   mv.GetImageUrl(),
-			TitleGroup: originalTitleGroupFromProto(mv.GetTitleGroups()),
+			TitleGroup: originalTitleGroupFromProto(mv.GetContainer()),
 		})
 	}
-	if tg := pb.GetTitleGroup(); tg != nil {
-		item.TitleGroups = slicex.Map(tg.GetTitleGroups(), originalTitleGroupFromProto)
+	if tg := pb.GetUpdatedChapter(); tg != nil {
+		item.TitleGroups = slicex.Map(tg.GetContainer(), originalTitleGroupFromProto)
 	}
-	if cb := pb.GetCarouselBanners(); cb != nil {
+	if cb := pb.GetCarouselBanner(); cb != nil {
 		item.CarouselBanners = slicex.Map(cb.GetBanners(), bannerFromProto)
 	}
 	return item
@@ -115,13 +115,13 @@ type OriginalTitleGroup struct {
 	ChapterStartTime time.Time
 }
 
-func originalTitleGroupFromProto(pb *proto.OriginalTitleGroup) OriginalTitleGroup {
+func originalTitleGroupFromProto(pb *proto.UpdatedChapterDetailContainer) OriginalTitleGroup {
 	return OriginalTitleGroup{
-		TheTitle:         pb.GetTheTitle(),
-		ChapterNumber:    pb.GetChapterNumber(),
-		Titles:           slicex.Map(pb.GetTitles(), updatedTitleFromProto),
+		TheTitle:         pb.GetContainerName(),
+		ChapterNumber:    pb.GetChapterNumberString(),
+		Titles:           slicex.Map(pb.GetUpdatedChapters(), updatedTitleFromProto),
 		ViewCount:        int(pb.GetViewCount()),
-		UpdateStatus:     titleUpdateStatusFromProto(pb.GetTitleUpdateStatus()),
+		UpdateStatus:     titleUpdateStatusFromProto(pb.GetTitleBadge()),
 		ChapterStartTime: timex.Unix(int64(pb.GetChapterStartTime())),
 	}
 }
@@ -134,7 +134,7 @@ type UpdatedTitle struct {
 	IsLatest        bool
 }
 
-func updatedTitleFromProto(pb *proto.UpdatedTitle) UpdatedTitle {
+func updatedTitleFromProto(pb *proto.UpdatedChapterData) UpdatedTitle {
 	return UpdatedTitle{
 		Title:           titleFromProto(pb.GetTitle()),
 		ChapterID:       int(pb.GetChapterId()),
@@ -150,8 +150,8 @@ const (
 	TitleUpdateStatusNone      TitleUpdateStatus = "NONE"
 	TitleUpdateStatusNew       TitleUpdateStatus = "NEW"
 	TitleUpdateStatusUp        TitleUpdateStatus = "UP"
-	TitleUpdateStatusReedition TitleUpdateStatus = "REEDITION"
-	TitleUpdateStatusCreators  TitleUpdateStatus = "CREATORS_STATUS"
+	TitleUpdateStatusReEdition TitleUpdateStatus = "RE_EDITION"
+	TitleUpdateStatusCreators  TitleUpdateStatus = "CREATORS"
 	TitleUpdateStatusOurPicks  TitleUpdateStatus = "OUR_PICKS"
 )
 
@@ -167,7 +167,7 @@ type RankingSection struct {
 	Tabs []RankingTab
 }
 
-func rankingSectionFromProto(pb *proto.HomeViewV6_RankingSection) RankingSection {
+func rankingSectionFromProto(pb *proto.HomeData_HomeRankingSection) RankingSection {
 	return RankingSection{
 		Tabs: slicex.Map(pb.GetRankingTabs(), rankingTabFromProto),
 	}
@@ -178,10 +178,10 @@ type RankingTab struct {
 	RankedTitles []TitleRankingGroup
 }
 
-func rankingTabFromProto(pb *proto.HomeViewV6_RankingSection_RankingTab) RankingTab {
+func rankingTabFromProto(pb *proto.HomeData_HomeRankingSection_RankingTab) RankingTab {
 	return RankingTab{
-		Type:         rankingTypeFromProto(pb.GetTabType()),
-		RankedTitles: slicex.Map(pb.GetRankedTitles(), titleRankingGroupFromProto),
+		Type:         rankingTypeFromProto(pb.GetRankingType()),
+		RankedTitles: slicex.Map(pb.GetRankingItems(), titleRankingGroupFromProto),
 	}
 }
 
@@ -206,7 +206,7 @@ func (h *HomeService) ViewV6(ctx context.Context) (HomeViewV6, error) {
 		return HomeViewV6{}, err
 	}
 
-	v := res.GetHomeViewV6()
+	v := res.GetHomeData()
 	if v == nil {
 		return HomeViewV6{}, errors.New("mangoplus: unexpected nil home view")
 	}
@@ -218,9 +218,9 @@ type HomePreviewViewV2 struct {
 	Sections []PreviewSection
 }
 
-func homePreviewViewV2FromProto(pb *proto.HomePreviewViewV2) HomePreviewViewV2 {
+func homePreviewViewV2FromProto(pb *proto.HomeChapterPreviewData) HomePreviewViewV2 {
 	return HomePreviewViewV2{
-		Sections: slicex.Map(pb.GetPreviewSections(), previewSectionFromProto),
+		Sections: slicex.Map(pb.GetChapterPreviewSections(), previewSectionFromProto),
 	}
 }
 
@@ -231,12 +231,12 @@ type PreviewSection struct {
 	Tabs []PreviewTab
 }
 
-func previewSectionFromProto(pb *proto.HomePreviewViewV2_PreviewSection) PreviewSection {
+func previewSectionFromProto(pb *proto.HomeChapterPreviewData_HomeChapterPreviewSectionData) PreviewSection {
 	return PreviewSection{
 		ID:   int(pb.GetSectionId()),
 		Name: pb.GetSectionName(),
 		Type: previewSectionTypeFromProto(pb.GetSectionType()),
-		Tabs: slicex.Map(pb.GetPreviewTabs(), previewTabFromProto),
+		Tabs: slicex.Map(pb.GetPreviewTabItems(), previewTabFromProto),
 	}
 }
 
@@ -247,8 +247,8 @@ const (
 	PreviewSectionTypeChapter PreviewSectionType = "CHAPTER"
 )
 
-func previewSectionTypeFromProto(pb proto.HomePreviewViewV2_PreviewSection_SectionType) PreviewSectionType {
-	val, ok := proto.HomePreviewViewV2_PreviewSection_SectionType_name[int32(pb)]
+func previewSectionTypeFromProto(pb proto.HomeChapterPreviewData_HomeChapterPreviewSectionData_SectionType) PreviewSectionType {
+	val, ok := proto.HomeChapterPreviewData_HomeChapterPreviewSectionData_SectionType_name[int32(pb)]
 	if !ok {
 		return ""
 	}
@@ -260,7 +260,7 @@ type PreviewTab struct {
 	Titles   []PreviewTitle
 }
 
-func previewTabFromProto(pb *proto.HomePreviewViewV2_PreviewTab) PreviewTab {
+func previewTabFromProto(pb *proto.HomeChapterPreviewData_HomeChapterPreviewTab) PreviewTab {
 	return PreviewTab{
 		Language: languageFromProto(pb.GetLanguage()),
 		Titles:   slicex.Map(pb.GetTitles(), previewTitleFromProto),
@@ -275,11 +275,11 @@ type PreviewTitle struct {
 	Pages        []PreviewPage
 }
 
-func previewTitleFromProto(pb *proto.HomePreviewViewV2_PreviewTitle) PreviewTitle {
+func previewTitleFromProto(pb *proto.HomeChapterPreviewData_HomeChapterPreviewTitle) PreviewTitle {
 	return PreviewTitle{
 		ChapterID:    int(pb.GetChapterId()),
 		TitleName:    pb.GetTitleName(),
-		Author:       pb.GetAuthor(),
+		Author:       pb.GetAuthorName(),
 		ThumbnailURL: pb.GetThumbnailUrl(),
 		Pages:        slicex.Map(pb.GetPages(), previewPageFromProto),
 	}
@@ -291,7 +291,7 @@ type PreviewPage struct {
 	Height   int
 }
 
-func previewPageFromProto(pb *proto.HomePreviewViewV2_PreviewPage) PreviewPage {
+func previewPageFromProto(pb *proto.HomeChapterPreviewData_HomeChapterPreviewPage) PreviewPage {
 	return PreviewPage{
 		ImageURL: pb.GetImageUrl(),
 		Width:    int(pb.GetWidth()),
@@ -322,7 +322,7 @@ func (h *HomeService) PreviewV2(ctx context.Context, lang Language) (HomePreview
 		return HomePreviewViewV2{}, err
 	}
 
-	v := res.GetHomePreviewViewV2()
+	v := res.GetHomeChapterPreviewData()
 	if v == nil {
 		return HomePreviewViewV2{}, errors.New("mangoplus: unexpected nil home preview view")
 	}

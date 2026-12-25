@@ -28,9 +28,9 @@ type Title struct {
 func titleFromProto(pb *proto.Title) Title {
 	return Title{
 		TitleID:           int(pb.GetTitleId()),
-		Name:              pb.GetName(),
-		Author:            pb.GetAuthor(),
-		PortraitImageURL:  pb.GetPortraitImageUrl(),
+		Name:              pb.GetTitleName(),
+		Author:            pb.GetAuthorName(),
+		PortraitImageURL:  pb.GetImageUrl(),
 		LandscapeImageURL: pb.GetLandscapeImageUrl(),
 		Language:          languageFromProto(pb.GetLanguage()),
 	}
@@ -55,22 +55,22 @@ type TitleDetailView struct {
 	ChapterListV2      []Chapter
 }
 
-func titleDetailViewFromProto(pb *proto.TitleDetailView) TitleDetailView {
+func titleDetailViewFromProto(pb *proto.TitleDetailData) TitleDetailView {
 	return TitleDetailView{
 		Title:              titleFromProto(pb.GetTitle()),
-		ImageURL:           pb.GetTitleImageUrl(),
-		Overview:           pb.GetOverview(),
+		ImageURL:           pb.GetThumbnailUrl(),
+		Overview:           pb.GetTitleDescription(),
 		BackgroundImageURL: pb.GetBackgroundImageUrl(),
-		TitleImageURL:      pb.GetTitleImageUrl(),
-		NextTimestamp:      timex.Unix(int64(pb.GetNextTimeStamp())),
+		TitleImageURL:      pb.GetThumbnailUrl(),
+		NextTimestamp:      timex.Unix(int64(pb.GetNextReleaseTime())),
 		IsSimulRelease:     pb.GetIsSimulReleased(),
 		Rating:             ratingFromProto(pb.GetRating()),
-		NumberOfViews:      int(pb.GetNumberOfViews()),
-		Languages:          slicex.Map(pb.GetTitleLanguages(), titleLanguageFromProto),
+		NumberOfViews:      int(pb.GetViewCount()),
+		Languages:          slicex.Map(pb.GetTitleLanguageVariants(), titleLanguageFromProto),
 		Tags:               slicex.Map(pb.GetTags(), tagFromProto),
-		Labels:             titleLabelsFromProto(pb.GetTitleLabels()),
+		Labels:             titleLabelsFromProto(pb.GetPublicationPolicy()),
 		Label:              labelFromProto(pb.GetLabel()),
-		LabelV2:            labelV2FromProto(pb.GetLabelV2()),
+		LabelV2:            labelV2FromProto(pb.GetTitleLabel()),
 		ChapterListGroup:   slicex.Map(pb.GetChapterListGroup(), chapterGroupFromProto),
 		ChapterListV2:      slicex.Map(pb.GetChapterListV2(), chapterFromProto),
 	}
@@ -79,14 +79,14 @@ func titleDetailViewFromProto(pb *proto.TitleDetailView) TitleDetailView {
 type Rating string
 
 const (
-	RatingAllAges  Rating = "ALLAGE"
+	RatingAllAge   Rating = "ALL_AGE"
 	RatingTeen     Rating = "TEEN"
-	RatingTeenPlus Rating = "TEENPLUS"
+	RatingTeenPlus Rating = "TEEN_PLUS"
 	RatingMature   Rating = "MATURE"
 )
 
-func ratingFromProto(pb proto.TitleDetailView_Rating) Rating {
-	val, ok := proto.TitleDetailView_Rating_name[int32(pb)]
+func ratingFromProto(pb proto.TitleDetailData_Rating) Rating {
+	val, ok := proto.TitleDetailData_Rating_name[int32(pb)]
 	if !ok {
 		return ""
 	}
@@ -98,7 +98,7 @@ type TitleLanguage struct {
 	Language Language
 }
 
-func titleLanguageFromProto(pb *proto.TitleDetailView_TitleLanguages) TitleLanguage {
+func titleLanguageFromProto(pb *proto.TitleLanguageVariant) TitleLanguage {
 	return TitleLanguage{
 		TitleID:  int(pb.GetTitleId()),
 		Language: languageFromProto(pb.GetLanguage()),
@@ -110,7 +110,7 @@ type TitleLabels struct {
 	IsSimulpub      bool
 }
 
-func titleLabelsFromProto(pb *proto.TitleDetailView_TitleLabels) TitleLabels {
+func titleLabelsFromProto(pb *proto.TitleDetailData_PublicationPolicy) TitleLabels {
 	return TitleLabels{
 		ReleaseSchedule: releaseScheduleFromProto(pb.GetReleaseSchedule()),
 		IsSimulpub:      pb.GetIsSimulpub(),
@@ -133,8 +133,8 @@ const (
 	ReleaseScheduleHiatus     ReleaseSchedule = "HIATUS"
 )
 
-func releaseScheduleFromProto(pb proto.TitleDetailView_ReleaseSchedule) ReleaseSchedule {
-	val, ok := proto.TitleDetailView_ReleaseSchedule_name[int32(pb)]
+func releaseScheduleFromProto(pb proto.TitleDetailData_PublicationPolicy_ReleaseSchedule) ReleaseSchedule {
+	val, ok := proto.TitleDetailData_PublicationPolicy_ReleaseSchedule_name[int32(pb)]
 	if !ok {
 		return ""
 	}
@@ -148,7 +148,7 @@ type ChapterGroup struct {
 	LastChapterList  []Chapter
 }
 
-func chapterGroupFromProto(pb *proto.TitleDetailView_ChapterGroup) ChapterGroup {
+func chapterGroupFromProto(pb *proto.TitleDetailData_ChapterGroup) ChapterGroup {
 	return ChapterGroup{
 		ChapterNumbers:   pb.GetChapterNumbers(),
 		FirstChapterList: slicex.Map(pb.GetFirstChapterList(), chapterFromProto),
@@ -174,7 +174,7 @@ func (t *TitleService) GetTitleDetailV3(ctx context.Context, titleID int) (Title
 		return TitleDetailView{}, err
 	}
 
-	v := res.GetTitleDetailView()
+	v := res.GetTitleDetailData()
 	if v == nil {
 		return TitleDetailView{}, errors.New("mangoplus: unexpected nil title detail view")
 	}
