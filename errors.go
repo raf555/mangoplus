@@ -98,7 +98,7 @@ const (
 	ErrorActionUnauthorized       ErrorAction = "UNAUTHORIZED"
 	ErrorActionMaintenance        ErrorAction = "MAINTENANCE"
 	ErrorActionGeoIPBlocking      ErrorAction = "GEO_IP_BLOCKING"
-	ErrorActionRequireUpdate      ErrorAction = "UPDATE_REQUIRED"
+	ErrorActionUpdateRequired     ErrorAction = "UPDATE_REQUIRED"
 	ErrorActionReregisterRequired ErrorAction = "REREGISTER_REQUIRED"
 )
 

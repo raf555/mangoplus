@@ -26,7 +26,7 @@ const (
 	PageTypeSingle PageType = "SINGLE"
 	PageTypeLeft   PageType = "LEFT"
 	PageTypeRight  PageType = "RIGHT"
-	PageTypeDouble PageType = "SPREAD"
+	PageTypeSpread PageType = "SPREAD"
 )
 
 func pageTypeFromProto(pb proto.Page_PageType) PageType {

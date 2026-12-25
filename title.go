@@ -79,7 +79,7 @@ func titleDetailViewFromProto(pb *proto.TitleDetailData) TitleDetailView {
 type Rating string
 
 const (
-	RatingAllAges  Rating = "ALL_AGE"
+	RatingAllAge   Rating = "ALL_AGE"
 	RatingTeen     Rating = "TEEN"
 	RatingTeenPlus Rating = "TEEN_PLUS"
 	RatingMature   Rating = "MATURE"

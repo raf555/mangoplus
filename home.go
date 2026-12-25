@@ -150,7 +150,7 @@ const (
 	TitleUpdateStatusNone      TitleUpdateStatus = "NONE"
 	TitleUpdateStatusNew       TitleUpdateStatus = "NEW"
 	TitleUpdateStatusUp        TitleUpdateStatus = "UP"
-	TitleUpdateStatusReedition TitleUpdateStatus = "RE_EDITION"
+	TitleUpdateStatusReEdition TitleUpdateStatus = "RE_EDITION"
 	TitleUpdateStatusCreators  TitleUpdateStatus = "CREATORS"
 	TitleUpdateStatusOurPicks  TitleUpdateStatus = "OUR_PICKS"
 )

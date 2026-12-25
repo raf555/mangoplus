@@ -436,7 +436,7 @@ func TestDo_ProtoErrorAction(t *testing.T) {
 		{proto.ErrorResult_UNAUTHORIZED, mangoplus.ErrorActionUnauthorized},
 		{proto.ErrorResult_MAINTENANCE, mangoplus.ErrorActionMaintenance},
 		{proto.ErrorResult_GEO_IP_BLOCKING, mangoplus.ErrorActionGeoIPBlocking},
-		{proto.ErrorResult_UPDATE_REQUIRED, mangoplus.ErrorActionRequireUpdate},
+		{proto.ErrorResult_UPDATE_REQUIRED, mangoplus.ErrorActionUpdateRequired},
 		{proto.ErrorResult_REREGISTER_REQUIRED, mangoplus.ErrorActionReregisterRequired},
 		{proto.ErrorResult_Action(-1), ""},
 	}

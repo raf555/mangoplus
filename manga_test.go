@@ -129,7 +129,7 @@ func TestMangaService_ViewChapter_Success(t *testing.T) {
 	want := mangoplus.MangaViewer{
 		MangaPages: []mangoplus.MangaPage{
 			{ImageURL: "https://img/p1", Width: 720, Height: 1024, Type: mangoplus.PageTypeSingle, EncryptionKey: "key1"},
-			{ImageURL: "https://img/p2", Width: 1440, Height: 1024, Type: mangoplus.PageTypeDouble, EncryptionKey: "key2"},
+			{ImageURL: "https://img/p2", Width: 1440, Height: 1024, Type: mangoplus.PageTypeSpread, EncryptionKey: "key2"},
 		},
 		CurrentChapter: mangoplus.Chapter{
 			TitleID:        42,
@@ -238,7 +238,7 @@ func TestMangaService_ViewChapter_PageType(t *testing.T) {
 		mangoplus.PageTypeSingle,
 		mangoplus.PageTypeLeft,
 		mangoplus.PageTypeRight,
-		mangoplus.PageTypeDouble,
+		mangoplus.PageTypeSpread,
 		"",
 	}
 	var gotTypes []mangoplus.PageType

@@ -228,7 +228,7 @@ func TestTitleService_GetTitleDetailV3_Rating(t *testing.T) {
 		pb   proto.TitleDetailData_Rating
 		want mangoplus.Rating
 	}{
-		{proto.TitleDetailData_ALL_AGE, mangoplus.RatingAllAges},
+		{proto.TitleDetailData_ALL_AGE, mangoplus.RatingAllAge},
 		{proto.TitleDetailData_TEEN, mangoplus.RatingTeen},
 		{proto.TitleDetailData_TEEN_PLUS, mangoplus.RatingTeenPlus},
 		{proto.TitleDetailData_MATURE, mangoplus.RatingMature},
