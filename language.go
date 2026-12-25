@@ -9,15 +9,15 @@ import (
 type Language string
 
 const (
-	LanguageEnglish      Language = "ENGLISH"
-	LanguageSpanish      Language = "SPANISH"
-	LanguageFrench       Language = "FRENCH"
-	LanguageIndonesian   Language = "INDONESIAN"
-	LanguagePortugueseBR Language = "PORTUGUESE"
-	LanguageRussian      Language = "RUSSIAN"
-	LanguageThai         Language = "THAI"
-	LanguageVietnamese   Language = "VIETNAMESE"
-	LanguageGerman       Language = "GERMAN"
+	LanguageEnglish    Language = "ENGLISH"
+	LanguageSpanish    Language = "SPANISH"
+	LanguageFrench     Language = "FRENCH"
+	LanguageIndonesian Language = "INDONESIAN"
+	LanguagePortuguese Language = "PORTUGUESE"
+	LanguageRussian    Language = "RUSSIAN"
+	LanguageThai       Language = "THAI"
+	LanguageVietnamese Language = "VIETNAMESE"
+	LanguageGerman     Language = "GERMAN"
 )
 
 func languageFromProto(pb proto.Language) Language {
@@ -31,15 +31,15 @@ func languageFromProto(pb proto.Language) Language {
 type Lang string
 
 const (
-	LangEnglish      Lang = "eng"
-	LangSpanish      Lang = "esp"
-	LangFrench       Lang = "fra"
-	LangIndonesian   Lang = "ind"
-	LangPortugueseBR Lang = "ptb"
-	LangRussian      Lang = "rus"
-	LangThai         Lang = "tha"
-	LangVietnamese   Lang = "vie"
-	LangGerman       Lang = "deu"
+	LangEnglish    Lang = "eng"
+	LangSpanish    Lang = "esp"
+	LangFrench     Lang = "fra"
+	LangIndonesian Lang = "ind"
+	LangPortuguese Lang = "ptb"
+	LangRussian    Lang = "rus"
+	LangThai       Lang = "tha"
+	LangVietnamese Lang = "vie"
+	LangGerman     Lang = "deu"
 )
 
 func LangToLanguage(lang Lang) (Language, bool) {
@@ -52,8 +52,8 @@ func LangToLanguage(lang Lang) (Language, bool) {
 		return LanguageFrench, true
 	case LangIndonesian:
 		return LanguageIndonesian, true
-	case LangPortugueseBR:
-		return LanguagePortugueseBR, true
+	case LangPortuguese:
+		return LanguagePortuguese, true
 	case LangRussian:
 		return LanguageRussian, true
 	case LangThai:
@@ -77,8 +77,8 @@ func LanguageToLang(lang Language) (Lang, bool) {
 		return LangFrench, true
 	case LanguageIndonesian:
 		return LangIndonesian, true
-	case LanguagePortugueseBR:
-		return LangPortugueseBR, true
+	case LanguagePortuguese:
+		return LangPortuguese, true
 	case LanguageRussian:
 		return LangRussian, true
 	case LanguageThai:

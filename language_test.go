@@ -35,8 +35,8 @@ func TestLanguageToLang(t *testing.T) {
 			wantOK:   true,
 		},
 		{
-			language: mangoplus.LanguagePortugueseBR,
-			want:     mangoplus.LangPortugueseBR,
+			language: mangoplus.LanguagePortuguese,
+			want:     mangoplus.LangPortuguese,
 			wantOK:   true,
 		},
 		{
@@ -108,8 +108,8 @@ func TestLangToLanguage(t *testing.T) {
 			wantOK: true,
 		},
 		{
-			lang:   mangoplus.LangPortugueseBR,
-			want:   mangoplus.LanguagePortugueseBR,
+			lang:   mangoplus.LangPortuguese,
+			want:   mangoplus.LanguagePortuguese,
 			wantOK: true,
 		},
 		{

@@ -260,7 +260,7 @@ func TestMangaService_ViewChapter_TitleLanguage(t *testing.T) {
 		{"esp", mangoplus.LanguageSpanish},
 		{"fra", mangoplus.LanguageFrench},
 		{"ind", mangoplus.LanguageIndonesian},
-		{"ptb", mangoplus.LanguagePortugueseBR},
+		{"ptb", mangoplus.LanguagePortuguese},
 		{"rus", mangoplus.LanguageRussian},
 		{"tha", mangoplus.LanguageThai},
 		{"vie", mangoplus.LanguageVietnamese},
