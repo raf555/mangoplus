@@ -23,6 +23,7 @@ type Title struct {
 	PortraitImageURL  string
 	LandscapeImageURL string
 	Language          Language
+	UpdateStatus      TitleUpdateStatus
 }
 
 func titleFromProto(pb *proto.Title) Title {
@@ -33,6 +34,7 @@ func titleFromProto(pb *proto.Title) Title {
 		PortraitImageURL:  pb.GetImageUrl(),
 		LandscapeImageURL: pb.GetLandscapeImageUrl(),
 		Language:          languageFromProto(pb.GetLanguage()),
+		UpdateStatus:      titleUpdateStatusFromProto(pb.GetTitleBadge()),
 	}
 }
 

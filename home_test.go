@@ -154,9 +154,10 @@ func TestHomeService_ViewV6_Success(t *testing.T) {
 		Titles: []mangoplus.UpdatedTitle{
 			{
 				Title: mangoplus.Title{
-					TitleID:  1,
-					Name:     "Alpha",
-					Language: mangoplus.LanguageEnglish,
+					TitleID:      1,
+					Name:         "Alpha",
+					Language:     mangoplus.LanguageEnglish,
+					UpdateStatus: mangoplus.TitleUpdateStatusNone,
 				},
 				ChapterID:       10,
 				ChapterName:     "#012",
@@ -210,9 +211,10 @@ func TestHomeService_ViewV6_Success(t *testing.T) {
 									OriginalTitleID: 100,
 									Titles: []mangoplus.Title{
 										{
-											TitleID:  1,
-											Name:     "Alpha",
-											Language: mangoplus.LanguageEnglish,
+											TitleID:      1,
+											Name:         "Alpha",
+											Language:     mangoplus.LanguageEnglish,
+											UpdateStatus: mangoplus.TitleUpdateStatusNone,
 										},
 									},
 									Score: 999,

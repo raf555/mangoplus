@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -191,4 +192,77 @@ func (t *TitleListService) RankingV2(ctx context.Context, typ RankingType, lang 
 	}
 
 	return titleRankingViewV2FromProto(v), nil
+}
+
+// Favorites returns the titles the account has favorited, most recently added first.
+func (t *TitleListService) Favorites(ctx context.Context) ([]Title, error) {
+	req, err := t.client.NewRequest(ctx, http.MethodGet, "/title_list/bookmark")
+	if err != nil {
+		return nil, err
+	}
+
+	res, err := t.client.protoDo(req)
+	if err != nil {
+		return nil, err
+	}
+
+	v := res.GetFavoritesData()
+	if v == nil {
+		return nil, errors.New("mangoplus: unexpected nil favorites")
+	}
+
+	return slicex.Map(v.GetTitles(), titleFromProto), nil
+}
+
+// AddFavorite adds a title to the account's favorites. MangaPlus also reports
+// success for a title that is already a favorite or does not exist.
+func (t *TitleListService) AddFavorite(ctx context.Context, titleID int) error {
+	return t.updateFavorite(ctx, http.MethodPut, titleID)
+}
+
+// RemoveFavorite removes a title from the account's favorites. MangaPlus also
+// reports success for a title that is not a favorite.
+func (t *TitleListService) RemoveFavorite(ctx context.Context, titleID int) error {
+	return t.updateFavorite(ctx, http.MethodDelete, titleID)
+}
+
+func (t *TitleListService) updateFavorite(ctx context.Context, method string, titleID int) error {
+	u := t.client.baseURL.JoinPath("/title_list/bookmark")
+
+	uParams := url.Values{}
+	uParams.Set("title_id", strconv.Itoa(titleID))
+	u.RawQuery = uParams.Encode()
+
+	req, err := t.client.NewRequest(ctx, method, u.String())
+	if err != nil {
+		return err
+	}
+
+	_, err = t.client.protoDo(req)
+	return err
+}
+
+// History returns the titles the account has read, in every language, most
+// recently read first. MangaPlus records a title when [MangaService.ViewChapter]
+// is called for one of its chapters.
+func (t *TitleListService) History(ctx context.Context) ([]Title, error) {
+	u := t.client.baseURL.JoinPath("/title_list/history")
+	u.RawQuery = englishParams().Encode()
+
+	req, err := t.client.NewRequest(ctx, http.MethodGet, u.String())
+	if err != nil {
+		return nil, err
+	}
+
+	res, err := t.client.protoDo(req)
+	if err != nil {
+		return nil, err
+	}
+
+	v := res.GetHistoryData()
+	if v == nil {
+		return nil, errors.New("mangoplus: unexpected nil history")
+	}
+
+	return slicex.Map(v.GetTitles(), titleFromProto), nil
 }

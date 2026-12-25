@@ -122,10 +122,11 @@ func TestTitleService_GetTitleDetailV3_Success(t *testing.T) {
 
 	want := mangoplus.TitleDetailView{
 		Title: mangoplus.Title{
-			TitleID:  42,
-			Name:     "The Title",
-			Author:   "Someone",
-			Language: mangoplus.LanguageIndonesian,
+			TitleID:      42,
+			Name:         "The Title",
+			Author:       "Someone",
+			Language:     mangoplus.LanguageIndonesian,
+			UpdateStatus: mangoplus.TitleUpdateStatusNone,
 		},
 		ImageURL:           "https://img/title",
 		Overview:           "overview text",
