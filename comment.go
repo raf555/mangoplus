@@ -30,7 +30,7 @@ type Comment struct {
 
 func commentFromProto(pb *proto.Comment) Comment {
 	return Comment{
-		ID:            int(pb.GetId()),
+		ID:            int(pb.GetCommentId()),
 		Index:         int(pb.GetIndex()),
 		UserName:      pb.GetUserName(),
 		IconURL:       pb.GetIconUrl(),
@@ -38,7 +38,7 @@ func commentFromProto(pb *proto.Comment) Comment {
 		AlreadyLiked:  pb.GetAlreadyLiked(),
 		NumberOfLikes: int(pb.GetNumberOfLikes()),
 		Body:          pb.GetBody(),
-		CreatedAt:     timex.Unix(int64(pb.GetCreated())),
+		CreatedAt:     timex.Unix(int64(pb.GetCreatedTime())),
 	}
 }
 
@@ -47,7 +47,7 @@ type CommentListView struct {
 	TitleDetail CommentTitleDetail
 }
 
-func commentListViewFromProto(pb *proto.CommentListView) CommentListView {
+func commentListViewFromProto(pb *proto.CommentListData) CommentListView {
 	return CommentListView{
 		Comments:    slicex.Map(pb.GetComments(), commentFromProto),
 		TitleDetail: commentTitleDetailFromProto(pb.GetTitleDetailComment()),
@@ -62,7 +62,7 @@ type CommentTitleDetail struct {
 	Credit      string
 }
 
-func commentTitleDetailFromProto(pb *proto.CommentListView_TitleDetailComment) CommentTitleDetail {
+func commentTitleDetailFromProto(pb *proto.CommentListData_TitleDetailComment) CommentTitleDetail {
 	return CommentTitleDetail{
 		TitleID:     int(pb.GetTitleId()),
 		TitleName:   pb.GetTitleName(),
@@ -89,7 +89,7 @@ func (c *CommentService) ListComments(ctx context.Context, chapterID int) (Comme
 		return CommentListView{}, err
 	}
 
-	v := res.GetCommentListView()
+	v := res.GetCommentListData()
 	if v == nil {
 		return CommentListView{}, errors.New("mangoplus: unexpected nil comment list view")
 	}

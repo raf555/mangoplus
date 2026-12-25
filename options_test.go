@@ -195,8 +195,8 @@ func TestWithAutoRegister_Success(t *testing.T) {
 	mux.HandleFunc("/register", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodPut)
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_RegisterationData{
-				RegisterationData: &proto.RegistrationData{DeviceSecret: "auto-secret"},
+			Success: &proto.SuccessResult_RegistrationData{
+				RegistrationData: &proto.RegistrationData{DeviceSecret: "auto-secret"},
 			},
 		})
 	})

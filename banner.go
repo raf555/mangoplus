@@ -12,10 +12,10 @@ type Banner struct {
 
 func bannerFromProto(pb *proto.Banner) Banner {
 	return Banner{
-		ID:        int(pb.GetId()),
+		ID:        int(pb.GetBannerId()),
 		ImageURL:  pb.GetImageUrl(),
 		Width:     int(pb.GetWidth()),
 		Height:    int(pb.GetHeight()),
-		ActionURL: pb.GetAction().GetUrl(),
+		ActionURL: pb.GetDestination().GetUrl(),
 	}
 }

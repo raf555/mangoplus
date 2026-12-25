@@ -28,14 +28,14 @@ func TestHomeService_ViewV6_Success(t *testing.T) {
 			"viewer_mode": "horizontal",
 		})
 
-		groupPb := &proto.OriginalTitleGroup{
-			TheTitle:      "Alpha",
-			ChapterNumber: "#012",
-			Titles: []*proto.UpdatedTitle{
+		groupPb := &proto.UpdatedChapterDetailContainer{
+			ContainerName:       "Alpha",
+			ChapterNumberString: "#012",
+			UpdatedChapters: []*proto.UpdatedChapterData{
 				{
 					Title: &proto.Title{
-						TitleId: 1,
-						Name:    "Alpha",
+						TitleId:   1,
+						TitleName: "Alpha",
 					},
 					ChapterId:       10,
 					ChapterName:     "#012",
@@ -43,46 +43,46 @@ func TestHomeService_ViewV6_Success(t *testing.T) {
 					IsLatest:        true,
 				},
 			},
-			ViewCount:         1234,
-			TitleUpdateStatus: proto.TitleUpdateStatus_UP,
-			ChapterStartTime:  1_700_000_000,
+			ViewCount:        1234,
+			TitleBadge:       proto.TitleUpdateStatus_UP,
+			ChapterStartTime: 1_700_000_000,
 		}
 
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_HomeViewV6{
-				HomeViewV6: &proto.HomeViewV6{
-					Sections: []*proto.HomeViewV6_Sections{
+			Success: &proto.SuccessResult_HomeData{
+				HomeData: &proto.HomeData{
+					HomeSections: []*proto.HomeData_HomeSectionContainer{
 						{
-							Section: &proto.HomeViewV6_Sections_WeeklySection{
-								WeeklySection: &proto.HomeViewV6_WeeklySection{
-									Contents: []*proto.HomeViewV6_WeeklySection_WeeklyContent{
+							HomeSection: &proto.HomeData_HomeSectionContainer_WeeklySection{
+								WeeklySection: &proto.HomeData_HomeWeeklySection{
+									Contents: []*proto.HomeData_HomeWeeklySection_WeeklyContent{
 										{
 											IsUpdated:        true,
 											UpdatedTimeStamp: 1_700_000_000,
-											ContentItems: []*proto.HomeViewV6_WeeklySection_ContentItem{
+											WeeklyContentItems: []*proto.HomeData_HomeWeeklySection_WeeklyContentItemContainer{
 												{
-													Content: &proto.HomeViewV6_WeeklySection_ContentItem_MvBanner{
-														MvBanner: &proto.HomeViewV6_WeeklySection_MVBanner{
-															ImageUrl:    "https://img/mv",
-															TitleGroups: groupPb,
+													WeeklyContentItem: &proto.HomeData_HomeWeeklySection_WeeklyContentItemContainer_UpdatedWideChapter{
+														UpdatedWideChapter: &proto.HomeData_HomeWeeklySection_UpdatedWideChapterContent{
+															ImageUrl:  "https://img/mv",
+															Container: groupPb,
 														},
 													},
 												},
 												{
-													Content: &proto.HomeViewV6_WeeklySection_ContentItem_TitleGroup{
-														TitleGroup: &proto.HomeViewV6_WeeklySection_TitleGroup{
-															TitleGroups: []*proto.OriginalTitleGroup{groupPb},
+													WeeklyContentItem: &proto.HomeData_HomeWeeklySection_WeeklyContentItemContainer_UpdatedChapter{
+														UpdatedChapter: &proto.HomeData_HomeWeeklySection_UpdatedChapterContent{
+															Container: []*proto.UpdatedChapterDetailContainer{groupPb},
 														},
 													},
 												},
 												{
-													Content: &proto.HomeViewV6_WeeklySection_ContentItem_CarouselBanners{
-														CarouselBanners: &proto.HomeViewV6_WeeklySection_CarouselBanner{
+													WeeklyContentItem: &proto.HomeData_HomeWeeklySection_WeeklyContentItemContainer_CarouselBanner{
+														CarouselBanner: &proto.HomeData_HomeWeeklySection_CarouselBannerContent{
 															Banners: []*proto.Banner{
 																{
-																	Id:       7,
+																	BannerId: 7,
 																	ImageUrl: "https://img/carousel",
-																	Action: &proto.TransitionAction{
+																	Destination: &proto.Destination{
 																		Url: "mangaplus://open/detail?id=1",
 																	},
 																},
@@ -97,21 +97,21 @@ func TestHomeService_ViewV6_Success(t *testing.T) {
 							},
 						},
 						{
-							Section: &proto.HomeViewV6_Sections_RankingSection{
-								RankingSection: &proto.HomeViewV6_RankingSection{
-									RankingTabs: []*proto.HomeViewV6_RankingSection_RankingTab{
+							HomeSection: &proto.HomeData_HomeSectionContainer_RankingSection{
+								RankingSection: &proto.HomeData_HomeRankingSection{
+									RankingTabs: []*proto.HomeData_HomeRankingSection_RankingTab{
 										{
-											TabType: proto.RankingTabType_TRENDING,
-											RankedTitles: []*proto.TitleRankingGroup{
+											RankingType: proto.RankingTabType_TRENDING,
+											RankingItems: []*proto.RankingItem{
 												{
-													OriginalTitleId: 100,
+													TitleId: 100,
 													Titles: []*proto.Title{
 														{
-															TitleId: 1,
-															Name:    "Alpha",
+															TitleId:   1,
+															TitleName: "Alpha",
 														},
 													},
-													Score: 999,
+													ViewCount: 999,
 												},
 											},
 										},
@@ -120,16 +120,16 @@ func TestHomeService_ViewV6_Success(t *testing.T) {
 							},
 						},
 						{
-							Section: &proto.HomeViewV6_Sections_BannerSection{
-								BannerSection: &proto.HomeViewV6_BannerSection{
+							HomeSection: &proto.HomeData_HomeSectionContainer_BannerSection{
+								BannerSection: &proto.HomeData_HomeBannerSection{
 									Banners: []*proto.Banner{
 										{
-											Id:       8,
+											BannerId: 8,
 											ImageUrl: "https://img/banner",
 											Width:    1000,
 											Height:   300,
-											Action: &proto.TransitionAction{
-												Method: proto.TransitionAction_EXTERNAL,
+											Destination: &proto.Destination{
+												Method: proto.Destination_EXTERNAL,
 												Url:    "https://example.com",
 											},
 										},
@@ -269,7 +269,7 @@ func TestHomeService_ViewV6_ProtoError(t *testing.T) {
 
 	mux.HandleFunc("/home_v6", func(w http.ResponseWriter, r *http.Request) {
 		testWriteError(t, w, &proto.ErrorResult{
-			EnglishPopup: &proto.Popup_OSDefault{
+			Popup: &proto.Popup_DefaultPopup{
 				Subject: "Not Found",
 				Body:    "nope",
 			},
@@ -298,23 +298,23 @@ func TestHomeService_PreviewV2_Success(t *testing.T) {
 			"viewer_mode": "horizontal",
 		})
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_HomePreviewViewV2{
-				HomePreviewViewV2: &proto.HomePreviewViewV2{
-					PreviewSections: []*proto.HomePreviewViewV2_PreviewSection{
+			Success: &proto.SuccessResult_HomeChapterPreviewData{
+				HomeChapterPreviewData: &proto.HomeChapterPreviewData{
+					ChapterPreviewSections: []*proto.HomeChapterPreviewData_HomeChapterPreviewSectionData{
 						{
 							SectionId:   1,
 							SectionName: "Updates Preview",
-							SectionType: proto.HomePreviewViewV2_PreviewSection_UPDATE,
-							PreviewTabs: []*proto.HomePreviewViewV2_PreviewTab{
+							SectionType: proto.HomeChapterPreviewData_HomeChapterPreviewSectionData_UPDATE,
+							PreviewTabItems: []*proto.HomeChapterPreviewData_HomeChapterPreviewTab{
 								{
 									Language: proto.Language_INDONESIAN,
-									Titles: []*proto.HomePreviewViewV2_PreviewTitle{
+									Titles: []*proto.HomeChapterPreviewData_HomeChapterPreviewTitle{
 										{
 											ChapterId:    10,
 											TitleName:    "Alpha",
-											Author:       "Author A",
+											AuthorName:   "Author A",
 											ThumbnailUrl: "https://img/thumb",
-											Pages: []*proto.HomePreviewViewV2_PreviewPage{
+											Pages: []*proto.HomeChapterPreviewData_HomeChapterPreviewPage{
 												{
 													ImageUrl: "https://img/1",
 													Width:    739,
@@ -329,7 +329,7 @@ func TestHomeService_PreviewV2_Success(t *testing.T) {
 						{
 							SectionId:   2,
 							SectionName: "Chapter 1 Preview",
-							SectionType: proto.HomePreviewViewV2_PreviewSection_CHAPTER,
+							SectionType: proto.HomeChapterPreviewData_HomeChapterPreviewSectionData_CHAPTER,
 						},
 					},
 				},

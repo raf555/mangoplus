@@ -13,7 +13,7 @@ const (
 	LanguageSpanish      Language = "SPANISH"
 	LanguageFrench       Language = "FRENCH"
 	LanguageIndonesian   Language = "INDONESIAN"
-	LanguagePortugueseBR Language = "PORTUGUESE_BR"
+	LanguagePortugueseBR Language = "PORTUGUESE"
 	LanguageRussian      Language = "RUSSIAN"
 	LanguageThai         Language = "THAI"
 	LanguageVietnamese   Language = "VIETNAMESE"

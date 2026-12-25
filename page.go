@@ -10,7 +10,7 @@ type MangaPage struct {
 	EncryptionKey string
 }
 
-func mangaPageFromProto(pb *proto.Page_MangaPage) MangaPage {
+func mangaPageFromProto(pb *proto.Page_MangaPageItem) MangaPage {
 	return MangaPage{
 		ImageURL:      pb.GetImageUrl(),
 		Width:         int(pb.GetWidth()),
@@ -26,7 +26,7 @@ const (
 	PageTypeSingle PageType = "SINGLE"
 	PageTypeLeft   PageType = "LEFT"
 	PageTypeRight  PageType = "RIGHT"
-	PageTypeDouble PageType = "DOUBLE"
+	PageTypeDouble PageType = "SPREAD"
 )
 
 func pageTypeFromProto(pb proto.Page_PageType) PageType {

@@ -33,8 +33,8 @@ const (
 	LabelCodeDX       LabelCode = "DX"
 )
 
-func labelCodeFromProto(pb proto.LabelCodes) LabelCode {
-	val, ok := proto.LabelCodes_name[int32(pb)]
+func labelCodeFromProto(pb proto.Label_LabelCodes) LabelCode {
+	val, ok := proto.Label_LabelCodes_name[int32(pb)]
 	if !ok {
 		return ""
 	}
@@ -46,9 +46,9 @@ type LabelV2 struct {
 	ImageURL string
 }
 
-func labelV2FromProto(pb *proto.LabelV2) LabelV2 {
+func labelV2FromProto(pb *proto.TitleLabel) LabelV2 {
 	return LabelV2{
-		ID:       int(pb.GetId()),
+		ID:       int(pb.GetLabelId()),
 		ImageURL: pb.GetImageUrl(),
 	}
 }

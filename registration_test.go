@@ -26,8 +26,8 @@ func TestRegistrationService_Register_Success(t *testing.T) {
 			"app_ver":      mangoplus.DefaultAppVersion,
 		})
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_RegisterationData{
-				RegisterationData: &proto.RegistrationData{DeviceSecret: "secret-123"},
+			Success: &proto.SuccessResult_RegistrationData{
+				RegistrationData: &proto.RegistrationData{DeviceSecret: "secret-123"},
 			},
 		})
 	})
@@ -57,8 +57,8 @@ func TestRegistrationService_Register_EmptySecret(t *testing.T) {
 
 	mux.HandleFunc("/register", func(w http.ResponseWriter, r *http.Request) {
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_RegisterationData{
-				RegisterationData: &proto.RegistrationData{DeviceSecret: ""},
+			Success: &proto.SuccessResult_RegistrationData{
+				RegistrationData: &proto.RegistrationData{DeviceSecret: ""},
 			},
 		})
 	})
@@ -74,7 +74,7 @@ func TestRegistrationService_Register_ProtoError(t *testing.T) {
 
 	mux.HandleFunc("/register", func(w http.ResponseWriter, r *http.Request) {
 		testWriteError(t, w, &proto.ErrorResult{
-			EnglishPopup: &proto.Popup_OSDefault{Subject: "Not Found", Body: "nope"},
+			Popup: &proto.Popup_DefaultPopup{Subject: "Not Found", Body: "nope"},
 		})
 	})
 

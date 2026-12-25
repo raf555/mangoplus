@@ -9,7 +9,7 @@ type Tag struct {
 
 func tagFromProto(pb *proto.Tag) Tag {
 	return Tag{
-		Name: pb.GetTag(),
+		Name: pb.GetTagName(),
 		Slug: pb.GetSlug(),
 	}
 }

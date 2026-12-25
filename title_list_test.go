@@ -25,37 +25,37 @@ func TestTitleListService_AllV2_Success(t *testing.T) {
 			"app_ver": mangoplus.DefaultAppVersion,
 		})
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_AllTitlesViewV2{
+			Success: &proto.SuccessResult_AllTitlesViewV2{
 				AllTitlesViewV2: &proto.AllTitlesViewV2{
-					AllTitlesGroup: []*proto.AllTitlesGroup{
+					AllTitlesGroup: []*proto.LocalizedTitleContainer{
 						{
-							TheTitle: "A",
+							ContainerName: "A",
 							Titles: []*proto.Title{
 								{
 									TitleId:           1,
-									Name:              "Alpha",
-									Author:            "Author A",
-									PortraitImageUrl:  "https://img/portrait",
+									TitleName:         "Alpha",
+									AuthorName:        "Author A",
+									ImageUrl:          "https://img/portrait",
 									LandscapeImageUrl: "https://img/landscape",
 									Language:          proto.Language_ENGLISH,
 								},
 							},
 							Tags: []*proto.Tag{
 								{
-									Tag:  "Comedy",
-									Slug: "comedy",
+									TagName: "Comedy",
+									Slug:    "comedy",
 								},
 							},
-							Label:                     &proto.Label{Label: proto.LabelCodes_J_PLUS},
+							Label:                     &proto.Label{Label: proto.Label_J_PLUS},
 							NextChapterStartTimestamp: 1_700_000_000,
 						},
 						{
-							TheTitle: "B",
+							ContainerName: "B",
 							Titles: []*proto.Title{
-								{TitleId: 2, Name: "Beta", Language: proto.Language_FRENCH},
-								{TitleId: 3, Name: "Gamma", Language: proto.Language_SPANISH},
+								{TitleId: 2, TitleName: "Beta", Language: proto.Language_FRENCH},
+								{TitleId: 3, TitleName: "Gamma", Language: proto.Language_SPANISH},
 							},
-							Label: &proto.Label{Label: proto.LabelCodes_WJ},
+							Label: &proto.Label{Label: proto.Label_WJ},
 						},
 					},
 				},
@@ -133,7 +133,7 @@ func TestTitleListService_AllV2_ProtoError(t *testing.T) {
 
 	mux.HandleFunc("/title_list/allV2", func(w http.ResponseWriter, r *http.Request) {
 		testWriteError(t, w, &proto.ErrorResult{
-			EnglishPopup: &proto.Popup_OSDefault{Subject: "Not Found", Body: "nope"},
+			Popup: &proto.Popup_DefaultPopup{Subject: "Not Found", Body: "nope"},
 		})
 	})
 
@@ -159,34 +159,34 @@ func TestTitleListService_AllV3_Success(t *testing.T) {
 			"type":    "completed",
 		})
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_SearchView{
-				SearchView: &proto.SearchView{
-					AllTags: []*proto.Tag{
+			Success: &proto.SuccessResult_BrowseHomeData{
+				BrowseHomeData: &proto.BrowseHomeData{
+					Tags: []*proto.Tag{
 						{
-							Tag:  "Comedy",
-							Slug: "comedy",
+							TagName: "Comedy",
+							Slug:    "comedy",
 						},
 						{
-							Tag:  "Romance",
-							Slug: "romance",
+							TagName: "Romance",
+							Slug:    "romance",
 						},
 					},
-					AllTitlesGroup: []*proto.AllTitlesGroup{
+					LocalizedTitleContainers: []*proto.LocalizedTitleContainer{
 						{
-							TheTitle: "A",
+							ContainerName: "A",
 							Titles: []*proto.Title{
 								{
-									TitleId: 1,
-									Name:    "Alpha",
+									TitleId:   1,
+									TitleName: "Alpha",
 								},
 							},
 							Tags: []*proto.Tag{
 								{
-									Tag:  "Romance",
-									Slug: "romance",
+									TagName: "Romance",
+									Slug:    "romance",
 								},
 							},
-							Label: &proto.Label{Label: proto.LabelCodes_J_PLUS},
+							Label: &proto.Label{Label: proto.Label_J_PLUS},
 						},
 					},
 				},
@@ -262,7 +262,7 @@ func TestTitleListService_AllV3_ProtoError(t *testing.T) {
 
 	mux.HandleFunc("/title_list/all_v3", func(w http.ResponseWriter, r *http.Request) {
 		testWriteError(t, w, &proto.ErrorResult{
-			EnglishPopup: &proto.Popup_OSDefault{
+			Popup: &proto.Popup_DefaultPopup{
 				Subject: "Not Found",
 				Body:    "nope",
 			},
@@ -290,35 +290,35 @@ func TestTitleListService_Search_Success(t *testing.T) {
 			"clang":   "eng",
 		})
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_SearchView{
-				SearchView: &proto.SearchView{
-					TopSearchBanners: []*proto.Banner{
+			Success: &proto.SuccessResult_BrowseHomeData{
+				BrowseHomeData: &proto.BrowseHomeData{
+					Banners: []*proto.Banner{
 						{
-							Id:       3,
+							BannerId: 3,
 							ImageUrl: "https://img/top",
-							Action: &proto.TransitionAction{
+							Destination: &proto.Destination{
 								Url: "mangaplus://open/detail?id=2",
 							},
 						},
 					},
-					Contents: []*proto.SearchView_Contents{
+					BrowseContents: []*proto.BrowseHomeData_BrowseContent{
 						{
 							Banner: &proto.Banner{ImageUrl: "https://img/banner"},
 						},
 						{
-							ChapterPagesList: &proto.ChapterPageList{
-								ListName: "Manga Previews",
-								ChapterPages: []*proto.ChapterPages{
+							ChapterPreviewSection: &proto.ChapterPreviewSection{
+								SectionName: "Manga Previews",
+								ChapterPreviewTitles: []*proto.ChapterPreviewTitle{
 									{
-										ChapterId:        10,
-										TitleId:          1,
-										Name:             "Alpha",
-										Author:           "Author A",
-										FavoriteImageUrl: "https://img/fav",
+										ChapterId:    10,
+										TitleId:      1,
+										TitleName:    "Alpha",
+										AuthorName:   "Author A",
+										ThumbnailUrl: "https://img/fav",
 										Pages: []*proto.Page{
 											{
-												Data: &proto.Page_MangaPage_{
-													MangaPage: &proto.Page_MangaPage{
+												PageContent: &proto.Page_MagaPage{
+													MagaPage: &proto.Page_MangaPageItem{
 														ImageUrl: "https://img/1",
 														Width:    740,
 														Height:   1080,
@@ -326,7 +326,7 @@ func TestTitleListService_Search_Success(t *testing.T) {
 												},
 											},
 											{
-												Data: &proto.Page_LastPage_{LastPage: &proto.Page_LastPage{}},
+												PageContent: &proto.Page_LastPageItem_{LastPageItem: &proto.Page_LastPageItem{}},
 											},
 										},
 									},
@@ -334,12 +334,12 @@ func TestTitleListService_Search_Success(t *testing.T) {
 							},
 						},
 						{
-							TitleList: &proto.TitleList{
-								ListName: "JUMP PLUS",
-								FeaturedTitles: []*proto.Title{
+							TitleListSection: &proto.TitleListSection{
+								SectionName: "JUMP PLUS",
+								Titles: []*proto.Title{
 									{
-										TitleId: 2,
-										Name:    "Beta",
+										TitleId:   2,
+										TitleName: "Beta",
 									},
 								},
 							},
@@ -454,29 +454,29 @@ func TestTitleListService_RankingV2_Success(t *testing.T) {
 			"type":    "trending",
 		})
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_TitleRankingViewV2{
-				TitleRankingViewV2: &proto.TitleRankingViewV2{
+			Success: &proto.SuccessResult_RankingData{
+				RankingData: &proto.RankingData{
 					RankingBanners: []*proto.Banner{
 						{
-							Id:       5,
+							BannerId: 5,
 							ImageUrl: "https://img/ranking",
-							Action: &proto.TransitionAction{
+							Destination: &proto.Destination{
 								Url: "mangaplus://open/detail?id=1",
 							},
 						},
 					},
-					UpdatedTimeStamp: 1_700_000_000,
-					RankedTitles: []*proto.TitleRankingGroup{
+					Timestamp: 1_700_000_000,
+					RankingItems: []*proto.RankingItem{
 						{
-							OriginalTitleId: 100,
+							TitleId: 100,
 							Titles: []*proto.Title{
 								{
-									TitleId:  1,
-									Name:     "Alpha",
-									Language: proto.Language_INDONESIAN,
+									TitleId:   1,
+									TitleName: "Alpha",
+									Language:  proto.Language_INDONESIAN,
 								},
 							},
-							Score: 4321,
+							ViewCount: 4321,
 						},
 					},
 				},

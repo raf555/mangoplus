@@ -8,7 +8,7 @@ type PopupOsDefault struct {
 	Language Language
 }
 
-func popupOsDefaultFromProto(pb *proto.Popup_OSDefault) PopupOsDefault {
+func popupOsDefaultFromProto(pb *proto.Popup_DefaultPopup) PopupOsDefault {
 	return PopupOsDefault{
 		Subject:  pb.GetSubject(),
 		Body:     pb.GetBody(),

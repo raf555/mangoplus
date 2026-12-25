@@ -84,8 +84,8 @@ func (p *ProtoError) Is(target error) bool {
 
 func protoErrorFromProto(pb *proto.ErrorResult) *ProtoError {
 	return &ProtoError{
-		Action:       errorActionFromProto(pb.GetAction()),
-		EnglishPopup: popupOsDefaultFromProto(pb.GetEnglishPopup()),
+		Action:       errorActionFromProto(pb.GetErrorType()),
+		EnglishPopup: popupOsDefaultFromProto(pb.GetPopup()),
 		DebugInfo:    pb.GetDebugInfo(),
 		Popups:       slicex.Map(pb.GetPopups(), popupOsDefaultFromProto),
 	}
@@ -94,11 +94,12 @@ func protoErrorFromProto(pb *proto.ErrorResult) *ProtoError {
 type ErrorAction string
 
 const (
-	ErrorActionDefault       ErrorAction = "DEFAULT"
-	ErrorActionUnauthorized  ErrorAction = "UNAUTHORIZED"
-	ErrorActionMaintenance   ErrorAction = "MAINTENANCE"
-	ErrorActionGeoIPBlocking ErrorAction = "GEOIP_BLOCKING"
-	ErrorActionRequireUpdate ErrorAction = "REQUIRE_UPDATE"
+	ErrorActionDefault            ErrorAction = "DEFAULT"
+	ErrorActionUnauthorized       ErrorAction = "UNAUTHORIZED"
+	ErrorActionMaintenance        ErrorAction = "MAINTENANCE"
+	ErrorActionGeoIPBlocking      ErrorAction = "GEO_IP_BLOCKING"
+	ErrorActionRequireUpdate      ErrorAction = "UPDATE_REQUIRED"
+	ErrorActionReregisterRequired ErrorAction = "REREGISTER_REQUIRED"
 )
 
 func errorActionFromProto(pb proto.ErrorResult_Action) ErrorAction {

@@ -14,13 +14,13 @@ import (
 
 // testGetTitleDetailV3 serves view from the title detail endpoint and returns
 // what Title.GetTitleDetailV3 makes of it.
-func testGetTitleDetailV3(t *testing.T, view *proto.TitleDetailView) mangoplus.TitleDetailView {
+func testGetTitleDetailV3(t *testing.T, view *proto.TitleDetailData) mangoplus.TitleDetailView {
 	t.Helper()
 	client, mux, _ := setup(t)
 
 	mux.HandleFunc("/title_detailV3", func(w http.ResponseWriter, r *http.Request) {
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_TitleDetailView{TitleDetailView: view},
+			Success: &proto.SuccessResult_TitleDetailData{TitleDetailData: view},
 		})
 	})
 
@@ -51,38 +51,38 @@ func TestTitleService_GetTitleDetailV3_Success(t *testing.T) {
 			"app_ver":  mangoplus.DefaultAppVersion,
 		})
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_TitleDetailView{
-				TitleDetailView: &proto.TitleDetailView{
+			Success: &proto.SuccessResult_TitleDetailData{
+				TitleDetailData: &proto.TitleDetailData{
 					Title: &proto.Title{
-						TitleId:  42,
-						Name:     "The Title",
-						Author:   "Someone",
-						Language: proto.Language_INDONESIAN,
+						TitleId:    42,
+						TitleName:  "The Title",
+						AuthorName: "Someone",
+						Language:   proto.Language_INDONESIAN,
 					},
-					TitleImageUrl:      "https://img/title",
-					Overview:           "overview text",
+					ThumbnailUrl:       "https://img/title",
+					TitleDescription:   "overview text",
 					BackgroundImageUrl: "https://img/bg",
-					NextTimeStamp:      nextTS,
+					NextReleaseTime:    nextTS,
 					IsSimulReleased:    true,
-					Rating:             proto.TitleDetailView_TEENPLUS,
-					NumberOfViews:      123,
-					TitleLanguages: []*proto.TitleDetailView_TitleLanguages{
+					Rating:             proto.TitleDetailData_TEEN_PLUS,
+					ViewCount:          123,
+					TitleLanguageVariants: []*proto.TitleLanguageVariant{
 						{TitleId: 42, Language: proto.Language_ENGLISH},
 						{TitleId: 100, Language: proto.Language_INDONESIAN},
 					},
 					Tags: []*proto.Tag{
-						{Tag: "Action", Slug: "action"},
-						{Tag: "Comedy", Slug: "comedy"},
+						{TagName: "Action", Slug: "action"},
+						{TagName: "Comedy", Slug: "comedy"},
 					},
-					TitleLabels: &proto.TitleDetailView_TitleLabels{
-						ReleaseSchedule: proto.TitleDetailView_WEEKLY,
+					PublicationPolicy: &proto.TitleDetailData_PublicationPolicy{
+						ReleaseSchedule: proto.TitleDetailData_PublicationPolicy_WEEKLY,
 						IsSimulpub:      true,
 					},
 					Label: &proto.Label{
-						Label:       proto.LabelCodes_WJ,
+						Label:       proto.Label_WJ,
 						Description: "Weekly Jump",
 					},
-					ChapterListGroup: []*proto.TitleDetailView_ChapterGroup{
+					ChapterListGroup: []*proto.TitleDetailData_ChapterGroup{
 						{
 							ChapterNumbers: "1-10",
 							FirstChapterList: []*proto.Chapter{
@@ -212,7 +212,7 @@ func TestTitleService_GetTitleDetailV3_ProtoError(t *testing.T) {
 
 	mux.HandleFunc("/title_detailV3", func(w http.ResponseWriter, r *http.Request) {
 		testWriteError(t, w, &proto.ErrorResult{
-			EnglishPopup: &proto.Popup_OSDefault{Subject: "Invalid Parameter", Body: "bad id"},
+			Popup: &proto.Popup_DefaultPopup{Subject: "Invalid Parameter", Body: "bad id"},
 		})
 	})
 
@@ -225,20 +225,20 @@ func TestTitleService_GetTitleDetailV3_ProtoError(t *testing.T) {
 func TestTitleService_GetTitleDetailV3_Rating(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		pb   proto.TitleDetailView_Rating
+		pb   proto.TitleDetailData_Rating
 		want mangoplus.Rating
 	}{
-		{proto.TitleDetailView_ALLAGE, mangoplus.RatingAllAges},
-		{proto.TitleDetailView_TEEN, mangoplus.RatingTeen},
-		{proto.TitleDetailView_TEENPLUS, mangoplus.RatingTeenPlus},
-		{proto.TitleDetailView_MATURE, mangoplus.RatingMature},
-		{proto.TitleDetailView_Rating(-1), ""},
+		{proto.TitleDetailData_ALL_AGE, mangoplus.RatingAllAges},
+		{proto.TitleDetailData_TEEN, mangoplus.RatingTeen},
+		{proto.TitleDetailData_TEEN_PLUS, mangoplus.RatingTeenPlus},
+		{proto.TitleDetailData_MATURE, mangoplus.RatingMature},
+		{proto.TitleDetailData_Rating(-1), ""},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.pb.String(), func(t *testing.T) {
 			t.Parallel()
-			got := testGetTitleDetailV3(t, &proto.TitleDetailView{Rating: tt.pb})
+			got := testGetTitleDetailV3(t, &proto.TitleDetailData{Rating: tt.pb})
 			if got.Rating != tt.want {
 				t.Errorf("Rating is %q, want %q", got.Rating, tt.want)
 			}
@@ -249,28 +249,28 @@ func TestTitleService_GetTitleDetailV3_Rating(t *testing.T) {
 func TestTitleService_GetTitleDetailV3_ReleaseSchedule(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		pb   proto.TitleDetailView_ReleaseSchedule
+		pb   proto.TitleDetailData_PublicationPolicy_ReleaseSchedule
 		want mangoplus.ReleaseSchedule
 	}{
-		{proto.TitleDetailView_DISABLED, mangoplus.ReleaseScheduleDisabled},
-		{proto.TitleDetailView_EVERYDAY, mangoplus.ReleaseScheduleEveryday},
-		{proto.TitleDetailView_WEEKLY, mangoplus.ReleaseScheduleWeekly},
-		{proto.TitleDetailView_BIWEEKLY, mangoplus.ReleaseScheduleBiweekly},
-		{proto.TitleDetailView_MONTHLY, mangoplus.ReleaseScheduleMonthly},
-		{proto.TitleDetailView_BIMONTHLY, mangoplus.ReleaseScheduleBiMonthly},
-		{proto.TitleDetailView_TRIMONTHLY, mangoplus.ReleaseScheduleTriMonthly},
-		{proto.TitleDetailView_OTHER, mangoplus.ReleaseScheduleOther},
-		{proto.TitleDetailView_COMPLETED, mangoplus.ReleaseScheduleCompleted},
-		{proto.TitleDetailView_ONE_SHOT, mangoplus.ReleaseScheduleOneShot},
-		{proto.TitleDetailView_HIATUS, mangoplus.ReleaseScheduleHiatus},
-		{proto.TitleDetailView_ReleaseSchedule(-1), ""},
+		{proto.TitleDetailData_PublicationPolicy_DISABLED, mangoplus.ReleaseScheduleDisabled},
+		{proto.TitleDetailData_PublicationPolicy_EVERYDAY, mangoplus.ReleaseScheduleEveryday},
+		{proto.TitleDetailData_PublicationPolicy_WEEKLY, mangoplus.ReleaseScheduleWeekly},
+		{proto.TitleDetailData_PublicationPolicy_BIWEEKLY, mangoplus.ReleaseScheduleBiweekly},
+		{proto.TitleDetailData_PublicationPolicy_MONTHLY, mangoplus.ReleaseScheduleMonthly},
+		{proto.TitleDetailData_PublicationPolicy_BIMONTHLY, mangoplus.ReleaseScheduleBiMonthly},
+		{proto.TitleDetailData_PublicationPolicy_TRIMONTHLY, mangoplus.ReleaseScheduleTriMonthly},
+		{proto.TitleDetailData_PublicationPolicy_OTHER, mangoplus.ReleaseScheduleOther},
+		{proto.TitleDetailData_PublicationPolicy_COMPLETED, mangoplus.ReleaseScheduleCompleted},
+		{proto.TitleDetailData_PublicationPolicy_ONE_SHOT, mangoplus.ReleaseScheduleOneShot},
+		{proto.TitleDetailData_PublicationPolicy_HIATUS, mangoplus.ReleaseScheduleHiatus},
+		{proto.TitleDetailData_PublicationPolicy_ReleaseSchedule(-1), ""},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.pb.String(), func(t *testing.T) {
 			t.Parallel()
-			got := testGetTitleDetailV3(t, &proto.TitleDetailView{
-				TitleLabels: &proto.TitleDetailView_TitleLabels{ReleaseSchedule: tt.pb},
+			got := testGetTitleDetailV3(t, &proto.TitleDetailData{
+				PublicationPolicy: &proto.TitleDetailData_PublicationPolicy{ReleaseSchedule: tt.pb},
 			})
 			if got.Labels.ReleaseSchedule != tt.want {
 				t.Errorf("Labels.ReleaseSchedule is %q, want %q", got.Labels.ReleaseSchedule, tt.want)
@@ -282,30 +282,30 @@ func TestTitleService_GetTitleDetailV3_ReleaseSchedule(t *testing.T) {
 func TestTitleService_GetTitleDetailV3_LabelCode(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		pb   proto.LabelCodes
+		pb   proto.Label_LabelCodes
 		want mangoplus.LabelCode
 	}{
-		{proto.LabelCodes_WJ, mangoplus.LabelCodeWJ},
-		{proto.LabelCodes_SQ, mangoplus.LabelCodeSQ},
-		{proto.LabelCodes_VJ, mangoplus.LabelCodeVJ},
-		{proto.LabelCodes_YJ, mangoplus.LabelCodeYJ},
-		{proto.LabelCodes_J_PLUS, mangoplus.LabelCodeJPlus},
-		{proto.LabelCodes_REVIVAL, mangoplus.LabelCodeRevival},
-		{proto.LabelCodes_CREATORS, mangoplus.LabelCodeCreators},
-		{proto.LabelCodes_MEE, mangoplus.LabelCodeMEE},
-		{proto.LabelCodes_TYJ, mangoplus.LabelCodeTYJ},
-		{proto.LabelCodes_OTHERS, mangoplus.LabelCodeOthers},
-		{proto.LabelCodes_SKJ, mangoplus.LabelCodeSKJ},
-		{proto.LabelCodes_GIGA, mangoplus.LabelCodeGiga},
-		{proto.LabelCodes_UJ, mangoplus.LabelCodeUJ},
-		{proto.LabelCodes_DX, mangoplus.LabelCodeDX},
-		{proto.LabelCodes(-1), ""},
+		{proto.Label_WJ, mangoplus.LabelCodeWJ},
+		{proto.Label_SQ, mangoplus.LabelCodeSQ},
+		{proto.Label_VJ, mangoplus.LabelCodeVJ},
+		{proto.Label_YJ, mangoplus.LabelCodeYJ},
+		{proto.Label_J_PLUS, mangoplus.LabelCodeJPlus},
+		{proto.Label_REVIVAL, mangoplus.LabelCodeRevival},
+		{proto.Label_CREATORS, mangoplus.LabelCodeCreators},
+		{proto.Label_MEE, mangoplus.LabelCodeMEE},
+		{proto.Label_TYJ, mangoplus.LabelCodeTYJ},
+		{proto.Label_OTHERS, mangoplus.LabelCodeOthers},
+		{proto.Label_SKJ, mangoplus.LabelCodeSKJ},
+		{proto.Label_GIGA, mangoplus.LabelCodeGiga},
+		{proto.Label_UJ, mangoplus.LabelCodeUJ},
+		{proto.Label_DX, mangoplus.LabelCodeDX},
+		{proto.Label_LabelCodes(-1), ""},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.pb.String(), func(t *testing.T) {
 			t.Parallel()
-			got := testGetTitleDetailV3(t, &proto.TitleDetailView{Label: &proto.Label{Label: tt.pb}})
+			got := testGetTitleDetailV3(t, &proto.TitleDetailData{Label: &proto.Label{Label: tt.pb}})
 			if got.Label.Code != tt.want {
 				t.Errorf("Label.Code is %q, want %q", got.Label.Code, tt.want)
 			}
@@ -315,7 +315,7 @@ func TestTitleService_GetTitleDetailV3_LabelCode(t *testing.T) {
 
 func TestTitleService_GetTitleDetailV3_ChapterType(t *testing.T) {
 	t.Parallel()
-	got := testGetTitleDetailV3(t, &proto.TitleDetailView{
+	got := testGetTitleDetailV3(t, &proto.TitleDetailData{
 		ChapterListV2: []*proto.Chapter{
 			{ChapterType: proto.ChapterType_FREE},
 			{ChapterType: proto.ChapterType_FREE_FOR_FIRST_TIME},

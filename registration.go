@@ -33,7 +33,7 @@ func (r *RegistrationService) Register(ctx context.Context, deviceToken, securit
 		return RegistrationData{}, err
 	}
 
-	secret := res.GetRegisterationData().GetDeviceSecret()
+	secret := res.GetRegistrationData().GetDeviceSecret()
 	if secret == "" {
 		return RegistrationData{}, errors.New("mangoplus: unexpected empty secret returned")
 	}

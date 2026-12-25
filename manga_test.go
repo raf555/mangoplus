@@ -14,13 +14,13 @@ import (
 
 // testViewChapter serves viewer from the manga viewer endpoint and returns
 // what Manga.ViewChapter makes of it.
-func testViewChapter(t *testing.T, viewer *proto.MangaViewer) mangoplus.MangaViewer {
+func testViewChapter(t *testing.T, viewer *proto.ViewerData) mangoplus.MangaViewer {
 	t.Helper()
 	client, mux, _ := setup(t)
 
 	mux.HandleFunc("/manga_viewer", func(w http.ResponseWriter, r *http.Request) {
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_MangaViewer{MangaViewer: viewer},
+			Success: &proto.SuccessResult_ViewerData{ViewerData: viewer},
 		})
 	})
 
@@ -61,25 +61,25 @@ func TestMangaService_ViewChapter_Success(t *testing.T) {
 			"app_ver":     mangoplus.DefaultAppVersion,
 		})
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_MangaViewer{
-				MangaViewer: &proto.MangaViewer{
-					ChapterId:        99,
-					TitleId:          42,
-					TitleName:        "Alpha",
-					ChapterName:      "Chapter 99",
-					NumberOfComments: 7,
-					StartFromRight:   true,
-					IsVerticalOnly:   false,
-					IsHorizontalOnly: true,
-					TitleLanguage:    "eng",
-					TitleAvailableLanguages: []*proto.MangaViewer_TitleAvailableLanguages{
+			Success: &proto.SuccessResult_ViewerData{
+				ViewerData: &proto.ViewerData{
+					ChapterId:           99,
+					TitleId:             42,
+					TitleName:           "Alpha",
+					ChapterName:         "Chapter 99",
+					CommentCount:        7,
+					StartFromRight:      true,
+					IsVerticalOnly:      false,
+					IsHorizontalOnly:    true,
+					TitleLanguageString: "eng",
+					TitleLanguageVariants: []*proto.TitleLanguageVariant{
 						{TitleId: 42, Language: proto.Language_ENGLISH},
 						{TitleId: 55, Language: proto.Language_INDONESIAN},
 					},
 					Pages: []*proto.Page{
 						{
-							Data: &proto.Page_MangaPage_{
-								MangaPage: &proto.Page_MangaPage{
+							PageContent: &proto.Page_MagaPage{
+								MagaPage: &proto.Page_MangaPageItem{
 									ImageUrl:      "https://img/p1",
 									Width:         720,
 									Height:        1024,
@@ -89,20 +89,20 @@ func TestMangaService_ViewChapter_Success(t *testing.T) {
 							},
 						},
 						{
-							Data: &proto.Page_MangaPage_{
-								MangaPage: &proto.Page_MangaPage{
+							PageContent: &proto.Page_MagaPage{
+								MagaPage: &proto.Page_MangaPageItem{
 									ImageUrl:      "https://img/p2",
 									Width:         1440,
 									Height:        1024,
-									Type:          proto.Page_DOUBLE,
+									Type:          proto.Page_SPREAD,
 									EncryptionKey: "key2",
 								},
 							},
 						},
 						// Only MangaPages are kept; the LastPage provides CurrentChapter.
 						{
-							Data: &proto.Page_LastPage_{
-								LastPage: &proto.Page_LastPage{
+							PageContent: &proto.Page_LastPageItem_{
+								LastPageItem: &proto.Page_LastPageItem{
 									CurrentChapter: &proto.Chapter{
 										TitleId:        42,
 										ChapterId:      99,
@@ -181,7 +181,7 @@ func TestMangaService_ViewChapter_ZeroOptions(t *testing.T) {
 			"app_ver":     mangoplus.DefaultAppVersion,
 		})
 		testWriteSuccess(t, w, &proto.SuccessResult{
-			Data: &proto.SuccessResult_MangaViewer{MangaViewer: &proto.MangaViewer{}},
+			Success: &proto.SuccessResult_ViewerData{ViewerData: &proto.ViewerData{}},
 		})
 	})
 
@@ -209,7 +209,7 @@ func TestMangaService_ViewChapter_ProtoError(t *testing.T) {
 
 	mux.HandleFunc("/manga_viewer", func(w http.ResponseWriter, r *http.Request) {
 		testWriteError(t, w, &proto.ErrorResult{
-			EnglishPopup: &proto.Popup_OSDefault{Subject: "Not Found", Body: "nope"},
+			Popup: &proto.Popup_DefaultPopup{Subject: "Not Found", Body: "nope"},
 		})
 	})
 
@@ -222,14 +222,14 @@ func TestMangaService_ViewChapter_ProtoError(t *testing.T) {
 func TestMangaService_ViewChapter_PageType(t *testing.T) {
 	t.Parallel()
 	page := func(pt proto.Page_PageType) *proto.Page {
-		return &proto.Page{Data: &proto.Page_MangaPage_{MangaPage: &proto.Page_MangaPage{Type: pt}}}
+		return &proto.Page{PageContent: &proto.Page_MagaPage{MagaPage: &proto.Page_MangaPageItem{Type: pt}}}
 	}
-	got := testViewChapter(t, &proto.MangaViewer{
+	got := testViewChapter(t, &proto.ViewerData{
 		Pages: []*proto.Page{
 			page(proto.Page_SINGLE),
 			page(proto.Page_LEFT),
 			page(proto.Page_RIGHT),
-			page(proto.Page_DOUBLE),
+			page(proto.Page_SPREAD),
 			page(proto.Page_PageType(-1)),
 		},
 	})
@@ -271,7 +271,7 @@ func TestMangaService_ViewChapter_TitleLanguage(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.lang, func(t *testing.T) {
 			t.Parallel()
-			got := testViewChapter(t, &proto.MangaViewer{TitleLanguage: tt.lang})
+			got := testViewChapter(t, &proto.ViewerData{TitleLanguageString: tt.lang})
 			if got.TitleLanguage != tt.want {
 				t.Errorf("TitleLanguage is %q, want %q", got.TitleLanguage, tt.want)
 			}

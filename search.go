@@ -12,12 +12,12 @@ type SearchView struct {
 	Contents       []SearchViewContents
 }
 
-func searchViewFromProto(pb *proto.SearchView) SearchView {
+func searchViewFromProto(pb *proto.BrowseHomeData) SearchView {
 	return SearchView{
-		TopBanners:     slicex.Map(pb.GetTopSearchBanners(), bannerFromProto),
-		AllTags:        slicex.Map(pb.GetAllTags(), tagFromProto),
-		AllTitlesGroup: slicex.Map(pb.GetAllTitlesGroup(), allTitlesGroupV2FromProto),
-		Contents:       slicex.Map(pb.GetContents(), searchViewContentsFromProto),
+		TopBanners:     slicex.Map(pb.GetBanners(), bannerFromProto),
+		AllTags:        slicex.Map(pb.GetTags(), tagFromProto),
+		AllTitlesGroup: slicex.Map(pb.GetLocalizedTitleContainers(), allTitlesGroupV2FromProto),
+		Contents:       slicex.Map(pb.GetBrowseContents(), searchViewContentsFromProto),
 	}
 }
 
@@ -27,15 +27,15 @@ type SearchViewContents struct {
 	ChapterPageList *ChapterPageList
 }
 
-func searchViewContentsFromProto(pb *proto.SearchView_Contents) SearchViewContents {
+func searchViewContentsFromProto(pb *proto.BrowseHomeData_BrowseContent) SearchViewContents {
 	c := SearchViewContents{}
 	if b := pb.GetBanner(); b != nil {
 		c.Banner = new(bannerFromProto(b))
 	}
-	if tl := pb.GetTitleList(); tl != nil {
+	if tl := pb.GetTitleListSection(); tl != nil {
 		c.TitleList = new(titleListFromProto(tl))
 	}
-	if cpl := pb.GetChapterPagesList(); cpl != nil {
+	if cpl := pb.GetChapterPreviewSection(); cpl != nil {
 		c.ChapterPageList = new(chapterPageListFromProto(cpl))
 	}
 	return c
@@ -46,10 +46,10 @@ type TitleList struct {
 	FeaturedTitles []Title
 }
 
-func titleListFromProto(pb *proto.TitleList) TitleList {
+func titleListFromProto(pb *proto.TitleListSection) TitleList {
 	return TitleList{
-		ListName:       pb.GetListName(),
-		FeaturedTitles: slicex.Map(pb.GetFeaturedTitles(), titleFromProto),
+		ListName:       pb.GetSectionName(),
+		FeaturedTitles: slicex.Map(pb.GetTitles(), titleFromProto),
 	}
 }
 
@@ -58,10 +58,10 @@ type ChapterPageList struct {
 	ChapterPages []ChapterPages
 }
 
-func chapterPageListFromProto(pb *proto.ChapterPageList) ChapterPageList {
+func chapterPageListFromProto(pb *proto.ChapterPreviewSection) ChapterPageList {
 	return ChapterPageList{
-		ListName:     pb.GetListName(),
-		ChapterPages: slicex.Map(pb.GetChapterPages(), chapterPagesFromProto),
+		ListName:     pb.GetSectionName(),
+		ChapterPages: slicex.Map(pb.GetChapterPreviewTitles(), chapterPagesFromProto),
 	}
 }
 
@@ -74,10 +74,10 @@ type ChapterPages struct {
 	Pages            []MangaPage
 }
 
-func chapterPagesFromProto(pb *proto.ChapterPages) ChapterPages {
+func chapterPagesFromProto(pb *proto.ChapterPreviewTitle) ChapterPages {
 	pages := make([]MangaPage, 0, len(pb.GetPages()))
 	for _, p := range pb.GetPages() {
-		if mp := p.GetMangaPage(); mp != nil {
+		if mp := p.GetMagaPage(); mp != nil {
 			pages = append(pages, mangaPageFromProto(mp))
 		}
 	}
@@ -85,9 +85,9 @@ func chapterPagesFromProto(pb *proto.ChapterPages) ChapterPages {
 	return ChapterPages{
 		ChapterID:        int(pb.GetChapterId()),
 		TitleID:          int(pb.GetTitleId()),
-		Name:             pb.GetName(),
-		Author:           pb.GetAuthor(),
-		FavoriteImageURL: pb.GetFavoriteImageUrl(),
+		Name:             pb.GetTitleName(),
+		Author:           pb.GetAuthorName(),
+		FavoriteImageURL: pb.GetThumbnailUrl(),
 		Pages:            pages,
 	}
 }
